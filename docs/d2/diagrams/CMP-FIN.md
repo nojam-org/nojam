@@ -1,6 +1,6 @@
 # Component diagram - finale (CMP-FIN)
 
-Riferimenti: US-001, US-002, US-004, US-005, US-006, US-009, US-010, US-011, US-012, US-013.
+Riferimenti: US-001, US-002, US-003, US-004, US-005, US-006, US-007, US-009, US-010, US-011, US-012, US-013, US-020, US-022.
 
 ```mermaid
 flowchart TB
@@ -14,6 +14,10 @@ flowchart TB
         F7[NotificationSettingsView / NotificationCenter]
         F8[RoutePlannerView]
         F9[DashboardView]
+        F10[ProfileView / DeleteAccountView]
+        F11[NavigationView / TurnInstructions]
+        F12[SettingsView / LanguageSelector]
+        F13[MobilityLayer / ParkingDetails / MobilityFilters]
     end
 
     subgraph Backend
@@ -29,6 +33,11 @@ flowchart TB
         B10[EventManagementService / ReportValidationService]
         B11[DashboardAuth / AuditLogger]
         B12[ReportDecayJob / ProactiveNotificationJob / TripReminderJob]
+        B13[AccountService / IdentityVerification / AccountDeletionJob]
+        B14[GeocodingClient / SearchController]
+        B15[TurnByTurnService / NavigationService / SimulationService]
+        B16[PreferencesService]
+        B17[MobilityService]
     end
 
     subgraph Database
@@ -41,6 +50,9 @@ flowchart TB
         D7[(plannedTrips)]
         D8[(ingestionSources / ingestionLogs)]
         D9[(auditLogs)]
+        D10[(accountDeletionRequests)]
+        D11[(preferences)]
+        D12[(parking / transitLines)]
     end
 
     subgraph Esterni
@@ -51,6 +63,8 @@ flowchart TB
         E5[Motore di routing]
         E6[Feed PA]
         E7[Provider MFA]
+        E8[Provider di geocoding]
+        E9[Feed parcheggi e trasporto pubblico]
     end
 
     F1 --> B1
@@ -63,6 +77,11 @@ flowchart TB
     F8 --> B8
     F9 --> B10
     F9 --> B11
+    F10 --> B13
+    F11 --> B14
+    F11 --> B15
+    F12 --> B16
+    F13 --> B17
 
     B1 --> D1
     B2 --> D2
@@ -80,6 +99,11 @@ flowchart TB
     B10 --> D3
     B10 --> D5
     B11 --> D9
+    B13 --> D10
+    B13 --> D1
+    B15 --> D7
+    B16 --> D11
+    B17 --> D12
 
     B1 --> E1
     B1 --> E2
@@ -89,6 +113,9 @@ flowchart TB
     B8 --> E5
     B9 --> E6
     B11 --> E7
+    B13 --> E2
+    B14 --> E8
+    B17 --> E9
 ```
 
 **Percorso file**: `docs/d2/diagrams/CMP-FIN.md`
