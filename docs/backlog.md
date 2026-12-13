@@ -24,11 +24,11 @@ Questo documento riporta lo stato di avanzamento delle user story di NoJam. Gli 
 | US-011 | Notifiche preventive e configurazione avanzata | notifiche-e-preferenze | RF-010, RF-021, RF-040, RF-041 | UC-010, UC-021, UC-040, UC-041 | 5 | sprint-2 |
 | US-012 | Ingestion automatica dei dati ufficiali della PA | smart-governance-pa | RF-013, RF-047 | UC-013, UC-047 | 5 | sprint-3 |
 | US-013 | Dashboard di Smart Governance e gestione cantieri | smart-governance-pa | RF-019, RF-043, RF-045 | UC-019, UC-043, UC-045 | 5 | sprint-3 |
-| US-014 | Gestione e monitoraggio del Piano Neve | - | RF-018 | UC-018 | - | todo |
-| US-015 | Attivazione della modalità Emergenza Viabilità | - | RF-027 | UC-027 | - | todo |
+| US-014 | Gestione e monitoraggio del Piano Neve | piano-neve-ed-emergenze | RF-018 | UC-018 | 5 | sprint-5 |
+| US-015 | Attivazione della modalità Emergenza Viabilità | piano-neve-ed-emergenze | RF-027 | UC-027 | 5 | sprint-5 |
 | US-016 | Analisi aggregate e reportistica del traffico | - | RF-020 | UC-020 | - | todo |
-| US-017 | Gestione ruoli e audit log degli operatori PA | - | RF-034, RF-035 | UC-034, UC-035 | - | todo |
-| US-018 | Importazione massiva dei dati di viabilità | - | RF-036 | UC-036 | - | todo |
+| US-017 | Gestione ruoli e audit log degli operatori PA | smart-governance-pa | RF-034, RF-035 | UC-034, UC-035 | 3 | sprint-5 |
+| US-018 | Importazione massiva dei dati di viabilità | smart-governance-pa | RF-036 | UC-036 | 5 | sprint-5 |
 | US-019 | Esposizione di API Open Data verso sistemi terzi | - | RF-026, RF-048 | UC-026, UC-048 | - | todo |
 | US-020 | Gestione delle preferenze e cambio lingua | notifiche-e-preferenze | RF-004, RF-042 | UC-004, UC-042 | 3 | sprint-4 |
 | US-021 | Invio di feedback ed errori al Supporto Tecnico | - | RF-012 | UC-012 | - | todo |
@@ -48,5 +48,6 @@ Questo documento riporta lo stato di avanzamento delle user story di NoJam. Gli 
 | Sprint 2 | Segnalazioni e community | US-009, US-010, US-011 | 15 | todo |
 | Sprint 3 | Routing e Smart Governance PA | US-006, US-012, US-013 | 18 | todo |
 | Sprint 4 | Esperienza utente completata | US-003, US-007, US-020, US-022 | 19 | todo |
+| Sprint 5 | PA avanzata: piano neve, emergenze, ruoli e import | US-014, US-015, US-017, US-018 | 18 | todo |
 
-> Le stime SP del Sprint 4 sono proposte e da confermare al team.
+> Le stime SP degli Sprint 4 e 5 sono proposte e da confermare al team.
