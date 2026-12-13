@@ -22,6 +22,7 @@
 - [Sprint 2 – Segnalazioni e community](#sprint-2--segnalazioni-e-community)
 - [Sprint 3 – Routing e Smart Governance PA](#sprint-3--routing-e-smart-governance-pa)
 - [Sprint 4 – Esperienza utente completata](#sprint-4--esperienza-utente-completata)
+- [Sprint 5 – PA avanzata: piano neve, emergenze, ruoli e import](#sprint-5--pa-avanzata-piano-neve-emergenze-ruoli-e-import)
 - [Deployment](#deployment)
 - [Account di prova](#account-di-prova)
 - [Diagrammi finali](#diagrammi-finali)
@@ -96,7 +97,8 @@ nojam/
     ├── routing-e-pianificazione/
     ├── smart-governance-pa/
     ├── navigazione-assistita/
-    └── mappa-e-mobilita/
+    ├── mappa-e-mobilita/
+    └── piano-neve-ed-emergenze/
 ```
 
 Il file `intent.md` di un'epica nasce nello sprint in cui entra la prima US di quell'epica. L'intent di tutte le epiche è riportato nella sezione [Epiche](#epiche).
@@ -167,9 +169,10 @@ Le epiche raggruppano le user story per area funzionale. Non coincidono con gli 
 | segnalazioni-e-community | Consentire invio segnalazioni in tempo reale, moderazione automatica e reputation scoring. | US-009, US-010 | RF-009, RF-014, RF-015, RF-022, RF-025 | Sprint 2 |
 | notifiche-e-preferenze | Configurare notifiche avanzate e inviare alert preventivi su percorsi ed eventi. | US-011, US-020 | RF-004, RF-010, RF-021, RF-040, RF-041, RF-042 | Sprint 2 |
 | routing-e-pianificazione | Calcolare percorsi ottimali integrando dati PA e segnalazioni validate, anche per partenze future. | US-006 | RF-016, RF-028 | Sprint 3 |
-| smart-governance-pa | Fornire strumenti alla PA per importare, pubblicare e gestire dati di viabilità e validare segnalazioni. | US-012, US-013 | RF-013, RF-019, RF-047, RF-048 | Sprint 3 |
+| smart-governance-pa | Fornire strumenti alla PA per importare, pubblicare e gestire dati di viabilità, validare segnalazioni, amministrare ruoli e permessi e consultare il log di audit. | US-012, US-013, US-017, US-018 | RF-013, RF-019, RF-034, RF-035, RF-036, RF-047, RF-048 | Sprint 3 |
 | navigazione-assistita | Fornire indicazioni visive e vocali passo-passo durante la guida, con ricerca di indirizzi e POI, anteprima e simulazione del viaggio e ricalcolo in caso di deviazioni. | US-007 | RF-030, RF-031, RF-032 | Sprint 4 |
 | mappa-e-mobilita | Mostrare sulla mappa la disponibilità dei parcheggi e le linee del trasporto pubblico, con ultimo valore noto e avvio dell'itinerario verso il parcheggio selezionato. | US-022 | RF-024 | Sprint 4 |
+| piano-neve-ed-emergenze | Consentire alla PA di pianificare lo sgombero neve con stato delle tratte aggiornato e di attivare la modalità Emergenza Viabilità con allerte ad alta priorità. | US-014, US-015 | RF-018, RF-027 | Sprint 5 |
 
 ---
 
@@ -193,16 +196,21 @@ La capacità del team è di 3 membri per 20 story point a sprint. Il valore è u
 | US-007 | Navigazione assistita Turn-by-Turn e simulazione | navigazione-assistita | RF-030, RF-031, RF-032 | UC-030, UC-031, UC-032 | 8 | Sprint 4 |
 | US-020 | Gestione delle preferenze e cambio lingua | notifiche-e-preferenze | RF-004, RF-042 | UC-004, UC-042 | 3 | Sprint 4 |
 | US-022 | Parcheggi e trasporto pubblico sulla mappa | mappa-e-mobilita | RF-024 | UC-024 | 5 | Sprint 4 |
+| US-014 | Gestione e monitoraggio del Piano Neve | piano-neve-ed-emergenze | RF-018 | UC-018 | 5 | Sprint 5 |
+| US-015 | Attivazione della modalità Emergenza Viabilità | piano-neve-ed-emergenze | RF-027 | UC-027 | 5 | Sprint 5 |
+| US-017 | Gestione ruoli e audit log degli operatori PA | smart-governance-pa | RF-034, RF-035 | UC-034, UC-035 | 3 | Sprint 5 |
+| US-018 | Importazione massiva dei dati di viabilità | smart-governance-pa | RF-036 | UC-036 | 5 | Sprint 5 |
 
 - **Sprint 1**: 14 SP su 20
 - **Sprint 2**: 15 SP su 20
 - **Sprint 3**: 18 SP su 20
 - **Sprint 4**: 19 SP su 20
-- **Totale**: 66 SP su 80
+- **Sprint 5**: 18 SP su 20
+- **Totale**: 84 SP su 100
 
-> Le stime SP del Sprint 4 sono proposte e da confermare al team.
+> Le stime SP degli Sprint 4 e 5 sono proposte e da confermare al team.
 
-Le altre user story di D1 (US-008, US-014, US-015, US-016, US-017, US-018, US-019, US-021, US-023, US-024, US-025, US-026, US-027, US-028) restano fuori dal perimetro del D2 e sono riportate in `docs/backlog.md` come `todo`.
+Le altre user story di D1 (US-008, US-016, US-019, US-021, US-023, US-024, US-025, US-026, US-027, US-028) restano fuori dal perimetro del D2 e sono riportate in `docs/backlog.md` come `todo`.
 
 ---
 
@@ -527,6 +535,87 @@ Da compilare alla chiusura dello sprint, con i dati reali del team.
 
 ---
 
+## Sprint 5 – PA avanzata: piano neve, emergenze, ruoli e import
+
+**Obiettivo.** Gli operatori PA pianificano lo sgombero neve con stato delle tratte aggiornato, attivano la modalità Emergenza Viabilità, importano in blocco i dati di viabilità e gli amministratori gestiscono ruoli e permessi con un log di audit non modificabile.
+
+**Capacità.** 3 membri per 20 SP. Lo sprint impegna 18 SP (US-014 5, US-015 5, US-017 3, US-018 5), con 2 SP di margine. Le stime sono proposte e da confermare al team.
+
+### Sprint backlog
+
+| US | User story | SP | RF / UC | Criteri di accettazione |
+|---|---|---|---|---|
+| US-014 | Gestione e monitoraggio del Piano Neve | 5 | RF-018 / UC-018 | AC-US014-01 … 03 |
+| US-015 | Attivazione della modalità Emergenza Viabilità | 5 | RF-027 / UC-027 | AC-US015-01 … 03 |
+| US-017 | Gestione ruoli e audit log degli operatori PA | 3 | RF-034, RF-035 / UC-034, UC-035 | AC-US017-01 … 03 |
+| US-018 | Importazione massiva dei dati di viabilità | 5 | RF-036 / UC-036 | AC-US018-01 … 03 |
+
+La nuova epica `piano-neve-ed-emergenze` entra in questo sprint con il relativo file `intent.md`; `smart-governance-pa` viene estesa con US-017 e US-018.
+
+### US-014 – Gestione e monitoraggio del Piano Neve
+
+Riferimenti: RF-018 · UC-018 · 5 SP · epica piano-neve-ed-emergenze.
+
+- **Specifica**: `docs/d2/specs/piano-neve-ed-emergenze/us-014-piano-neve/spec.md`
+- **Piano**: `docs/d2/specs/piano-neve-ed-emergenze/us-014-piano-neve/plan.md`
+
+Punti chiave:
+- Caricamento delle tratte programmate con fasce orarie di intervento.
+- Aggiornamento dello stato (da effettuare, in corso, completata) da operatore e segnalazioni convalidate.
+- Stato "non confermato" per le tratte non aggiornate oltre la fascia oraria; nessun tracciamento in tempo reale dei mezzi.
+
+### US-015 – Attivazione della modalità Emergenza Viabilità
+
+Riferimenti: RF-027 · UC-027 · 5 SP · epica piano-neve-ed-emergenze.
+
+- **Specifica**: `docs/d2/specs/piano-neve-ed-emergenze/us-015-emergenza-viabilita/spec.md`
+- **Piano**: `docs/d2/specs/piano-neve-ed-emergenze/us-015-emergenza-viabilita/plan.md`
+
+Punti chiave:
+- Delimitazione della zona e attivazione dell'emergenza dalla dashboard, con conferma da parte di un amministratore (altrimenti bozza).
+- Notifica push prioritaria agli utenti presenti o in avvicinamento all'area, anche in fascia di silenzio.
+- Esclusione della zona interdetta dal routing fino all'archiviazione.
+
+### US-017 – Gestione ruoli e audit log degli operatori PA
+
+Riferimenti: RF-034 · RF-035 · UC-034 · UC-035 · 3 SP · epica smart-governance-pa.
+
+- **Specifica**: `docs/d2/specs/smart-governance-pa/us-017-ruoli-audit/spec.md`
+- **Piano**: `docs/d2/specs/smart-governance-pa/us-017-ruoli-audit/plan.md`
+
+Punti chiave:
+- Ruoli personalizzati con permessi granulari (lettura, inserimento, modifica, validazione, pubblicazione).
+- Log di audit non modificabile con autore, azione, oggetto e timestamp; tentativi di modifica rifiutati e tracciati.
+- Non rimovibile l'ultimo ruolo amministrativo.
+
+### US-018 – Importazione massiva dei dati di viabilità
+
+Riferimenti: RF-036 · UC-036 · 5 SP · epica smart-governance-pa.
+
+- **Specifica**: `docs/d2/specs/smart-governance-pa/us-018-import-massivo/spec.md`
+- **Piano**: `docs/d2/specs/smart-governance-pa/us-018-import-massivo/plan.md`
+
+Punti chiave:
+- Upload di CSV, GeoJSON e Shapefile riusando i parser dell'ingestion automatica.
+- Anteprima con record conformi e scartati prima della conferma; gestione dei conflitti a scelta dell'operatore.
+- Esito registrato nel log di audit.
+
+### Diagrammi di fine Sprint 5
+
+- **Component diagram**: `docs/d2/diagrams/CMP-S5.md`
+- **Class diagram**: `docs/d2/diagrams/CLS-S5.md`
+
+### Retrospettiva Sprint 5
+
+Da compilare alla chiusura dello sprint, con i dati reali del team.
+
+- **Cosa ha funzionato**: da annotare.
+- **Problemi riscontrati**: da annotare. Punti da verificare: propagazione dell'emergenza al routing (AC-US015-03), non modificabilità del log di audit (AC-US017-03), ripristino in caso di importazione interrotta (UC-036, eccezione 3).
+- **Decisioni prese**: differenze rispetto al piano e motivazioni.
+- **Metriche**: US completate su 4 pianificate; SP completati su 18 pianificati; test passati; velocity da confrontare con quella dello Sprint 4.
+
+---
+
 ## Deployment
 
 Il backend è ospitato su **Render** all'indirizzo: `https://[backend-url].onrender.com/` (da definire).
@@ -555,7 +644,7 @@ Per problemi con il deploy contattare: [da indicare].
 
 ## Diagrammi finali
 
-Di seguito i diagrammi dei componenti e delle classi ottenuti alla fine di tutti gli sprint (1-4). Le due viste finali consolidano le porzioni mostrate nei singoli incrementi.
+Di seguito i diagrammi dei componenti e delle classi ottenuti alla fine di tutti gli sprint (1-5). Le due viste finali consolidano le porzioni mostrate nei singoli incrementi.
 
 - **Component diagram finale**: `docs/d2/diagrams/CMP-FIN.md`
 - **Class diagram finale**: `docs/d2/diagrams/CLS-FIN.md`

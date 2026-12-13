@@ -1,6 +1,6 @@
 # Component diagram - finale (CMP-FIN)
 
-Riferimenti: US-001, US-002, US-003, US-004, US-005, US-006, US-007, US-009, US-010, US-011, US-012, US-013, US-020, US-022.
+Riferimenti: US-001, US-002, US-003, US-004, US-005, US-006, US-007, US-009, US-010, US-011, US-012, US-013, US-014, US-015, US-017, US-018, US-020, US-022.
 
 ```mermaid
 flowchart TB
@@ -18,6 +18,10 @@ flowchart TB
         F11[NavigationView / TurnInstructions]
         F12[SettingsView / LanguageSelector]
         F13[MobilityLayer / ParkingDetails / MobilityFilters]
+        F14[SnowPlanView / SnowPlanLayer]
+        F15[EmergencyView / AreaDrawTool / EmergencyLayer]
+        F16[RolesView / AuditLogView]
+        F17[ImportView / ImportPreview]
     end
 
     subgraph Backend
@@ -38,6 +42,10 @@ flowchart TB
         B15[TurnByTurnService / NavigationService / SimulationService]
         B16[PreferencesService]
         B17[MobilityService]
+        B18[SnowPlanService]
+        B19[EmergencyService / EmergencyNotificationService]
+        B20[RoleService / RBAC middleware]
+        B21[BulkImportService]
     end
 
     subgraph Database
@@ -53,6 +61,10 @@ flowchart TB
         D10[(accountDeletionRequests)]
         D11[(preferences)]
         D12[(parking / transitLines)]
+        D13[(snowSegments)]
+        D14[(emergencies)]
+        D15[(roles)]
+        D16[(importJobs)]
     end
 
     subgraph Esterni
@@ -82,6 +94,10 @@ flowchart TB
     F11 --> B15
     F12 --> B16
     F13 --> B17
+    F14 --> B18
+    F15 --> B19
+    F16 --> B20
+    F17 --> B21
 
     B1 --> D1
     B2 --> D2
@@ -104,6 +120,15 @@ flowchart TB
     B15 --> D7
     B16 --> D11
     B17 --> D12
+    B18 --> D13
+    B18 --> D9
+    B19 --> D14
+    B19 --> D9
+    B19 --> B8
+    B20 --> D15
+    B20 --> D9
+    B21 --> D16
+    B21 --> D9
 
     B1 --> E1
     B1 --> E2
@@ -116,6 +141,7 @@ flowchart TB
     B13 --> E2
     B14 --> E8
     B17 --> E9
+    B19 --> E4
 ```
 
 **Percorso file**: `docs/d2/diagrams/CMP-FIN.md`
