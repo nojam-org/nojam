@@ -26,15 +26,15 @@ Questo documento riporta lo stato di avanzamento delle user story di NoJam. Gli 
 | US-013 | Dashboard di Smart Governance e gestione cantieri | smart-governance-pa | RF-019, RF-043, RF-045 | UC-019, UC-043, UC-045 | 5 | sprint-3 |
 | US-014 | Gestione e monitoraggio del Piano Neve | piano-neve-ed-emergenze | RF-018 | UC-018 | 5 | sprint-5 |
 | US-015 | Attivazione della modalità Emergenza Viabilità | piano-neve-ed-emergenze | RF-027 | UC-027 | 5 | sprint-5 |
-| US-016 | Analisi aggregate e reportistica del traffico | - | RF-020 | UC-020 | - | todo |
+| US-016 | Analisi aggregate e reportistica del traffico | reporting-e-analisi | RF-020 | UC-020 | 5 | sprint-6 |
 | US-017 | Gestione ruoli e audit log degli operatori PA | smart-governance-pa | RF-034, RF-035 | UC-034, UC-035 | 3 | sprint-5 |
 | US-018 | Importazione massiva dei dati di viabilità | smart-governance-pa | RF-036 | UC-036 | 5 | sprint-5 |
-| US-019 | Esposizione di API Open Data verso sistemi terzi | - | RF-026, RF-048 | UC-026, UC-048 | - | todo |
+| US-019 | Esposizione di API Open Data verso sistemi terzi | open-data-e-integrazioni | RF-026, RF-048 | UC-026, UC-048 | 5 | sprint-6 |
 | US-020 | Gestione delle preferenze e cambio lingua | notifiche-e-preferenze | RF-004, RF-042 | UC-004, UC-042 | 3 | sprint-4 |
-| US-021 | Invio di feedback ed errori al Supporto Tecnico | - | RF-012 | UC-012 | - | todo |
+| US-021 | Invio di feedback ed errori al Supporto Tecnico | supporto-e-feedback | RF-012 | UC-012 | 3 | sprint-6 |
 | US-022 | Parcheggi e trasporto pubblico sulla mappa | mappa-e-mobilita | RF-024 | UC-024 | 5 | sprint-4 |
 | US-023 | Applicazione automatica delle politiche di conservazione | - | RF-039 | UC-039 | - | todo |
-| US-024 | Cifratura delle comunicazioni e dei dati sensibili | - | RF-044 | UC-044 | - | todo |
+| US-024 | Cifratura delle comunicazioni e dei dati sensibili | sicurezza-e-dati | RF-044 | UC-044 | 5 | sprint-6 |
 | US-025 | Backup automatico e ripristino dei dati critici | - | RF-046 | UC-046 | - | todo |
 | US-026 | Utilizzo da smartphone e browser desktop | - | RNF-001 | UC-017, UC-009 | - | todo |
 | US-027 | Accessibilità per utenti con disabilità | - | RNF-008 | UC-017, UC-014 | - | todo |
@@ -49,5 +49,6 @@ Questo documento riporta lo stato di avanzamento delle user story di NoJam. Gli 
 | Sprint 3 | Routing e Smart Governance PA | US-006, US-012, US-013 | 18 | todo |
 | Sprint 4 | Esperienza utente completata | US-003, US-007, US-020, US-022 | 19 | todo |
 | Sprint 5 | PA avanzata: piano neve, emergenze, ruoli e import | US-014, US-015, US-017, US-018 | 18 | todo |
+| Sprint 6 | Dati aperti, reportistica, sicurezza e supporto | US-016, US-019, US-021, US-024 | 18 | todo |
 
-> Le stime SP degli Sprint 4 e 5 sono proposte e da confermare al team.
+> Le stime SP degli Sprint 4, 5 e 6 sono proposte e da confermare al team.
