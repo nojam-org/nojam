@@ -1,33 +1,50 @@
 # Piano - US-005 Salvataggio di luoghi e percorsi preferiti
 
 **Riferimenti:** US-005; RF-005, RF-023; UC-005, UC-023
+
 **Specifica:** `spec.md` di questa cartella
 
 ## Task
-1. Modelli dei luoghi e dei percorsi salvati - `src/models/SavedPlace.ts`, `src/models/SavedRoute.ts`
-2. Servizio di gestione dei luoghi e dei percorsi salvati, con controllo del limite - `src/services/savedPlaceService.ts` (dipende da 1)
-3. Endpoint personali per luoghi e percorsi - `src/routes/users.ts`, `src/controllers/savedPlaceController.ts` (dipende da 2)
-4. Vista dei luoghi salvati e pulsante di salvataggio - `frontend/src/views/SavedPlacesView.vue`, `frontend/src/components/SavePlaceButton.vue` (dipende da 3)
-5. Download locale e consultazione offline - `frontend/src/utils/offlineCache.ts` (dipende da 4)
+
+1. Modelli dei luoghi e dei percorsi salvati con riferimento al proprietario - `src/models/SavedPlace.ts`, `src/models/SavedRoute.ts`
+2. Servizio di elenco, creazione, modifica ed eliminazione con controllo della proprietà e del limite massimo - `src/services/savedPlaceService.ts` (dipende da 1)
+3. Endpoint personali per elenco, creazione, modifica ed eliminazione di luoghi e percorsi - `src/routes/users.ts`, `src/controllers/savedPlaceController.ts` (dipende da 2)
+4. Vista dei luoghi salvati, modifica/eliminazione e pulsante di salvataggio da mappa o itinerario - `frontend/src/views/SavedPlacesView.vue`, `frontend/src/components/SavePlaceButton.vue` (dipende da 3)
+5. Download locale di mappe e percorsi salvati e consultazione offline - `frontend/src/utils/offlineCache.ts` (dipende da 4)
+6. Routing di base sui soli dati scaricati, senza aggiornamenti sul traffico - `frontend/src/utils/offlineRouter.ts` (dipende da 5)
+7. Gestione dello spazio insufficiente e sincronizzazione dei dati locali al ripristino della connettività - `frontend/src/utils/offlineCache.ts` (dipende da 5, 6)
 
 ## Decisioni
-- Gli endpoint personali richiedono un utente autenticato.
+
+- Gli endpoint personali richiedono un utente autenticato e ogni operazione verifica la proprietà dell'elemento.
+- Il `kind` del DTO OpenAPI (`place` o `route`) determina se usare `savedPlaces` o `savedRoutes`.
+- I dati offline risiedono nella cache del dispositivo e non in ulteriori collezioni MongoDB.
+- Il routing offline usa esclusivamente mappe e percorsi già scaricati e non include aggiornamenti sul traffico.
+- Gli elementi salvati saranno resi disponibili alle notifiche preventive implementate in US-011.
 
 ## Domande aperte
-- Valore del limite massimo di elementi salvabili (AC-US005-03).
-- Tecnologia di archiviazione locale per il download offline (da confermare con il team).
-- Ambito del routing di base in assenza di connessione (AC-US005-04).
+
+- Valore del limite massimo complessivo di luoghi e percorsi salvabili.
+- Tecnologia di archiviazione locale e politica di sincronizzazione dei download.
+- Ambito e algoritmo del routing di base disponibile in assenza di connessione.
 
 ## Test
-- [UNIT] Salvataggio oltre il limite massimo: l'operazione è rifiutata con un messaggio esplicito (AC-US005-03)
-- [INT] Salvataggio di un luogo con etichetta: l'elemento è memorizzato (AC-US005-01)
-- [INT] Modifica ed eliminazione di un elemento salvato (AC-US005-02)
-- [E2E] Utente salva un luogo, lo consulta offline e lo usa per la navigazione (AC-US005-01, AC-US005-04)
+
+- [UNIT] Salvataggio oltre il limite massimo: operazione rifiutata con messaggio esplicito (AC-US005-03)
+- [UNIT] Il `kind` seleziona la collezione corretta e ogni query filtra per proprietario (AC-US005-01, AC-US005-02)
+- [INT] Salvataggio di un luogo o percorso con etichetta: elemento memorizzato e restituito con `201` (AC-US005-01)
+- [INT] Elenco, modifica ed eliminazione dei soli elementi dell'utente autenticato (AC-US005-02)
+- [INT] Richieste senza autenticazione: risposta `401` (UC-005)
+- [E2E] Download di mappe e percorsi e consultazione in assenza di connessione (AC-US005-04)
+- [E2E] Routing di base offline su un percorso scaricato, senza aggiornamenti sul traffico (AC-US005-04; UC-023)
+- [E2E] Spazio insufficiente durante il download: errore e indicazione dello spazio necessario (UC-023, eccezione 1)
+- [E2E] Ripristino della connettività: sincronizzazione dei dati locali (UC-023, estensione 1)
 
 ## File modificati
+
 - `src/models/SavedPlace.ts`, `src/models/SavedRoute.ts`
 - `src/services/savedPlaceService.ts`, `src/controllers/savedPlaceController.ts`
 - `src/routes/users.ts`
 - `frontend/src/views/SavedPlacesView.vue`, `frontend/src/components/SavePlaceButton.vue`
-- `frontend/src/utils/offlineCache.ts`
+- `frontend/src/utils/offlineCache.ts`, `frontend/src/utils/offlineRouter.ts`
 - `tests/luoghi-e-offline/us-005.test.ts`
