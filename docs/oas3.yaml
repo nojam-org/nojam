@@ -9,6 +9,7 @@ info:
     autenticazione con ruolo PA e MFA (RF-043, RF-045).
 servers:
   - url: /
+    description: Ambiente corrente. Tutte le comunicazioni avvengono tramite HTTPS con TLS 1.2 o superiore; le connessioni in chiaro sono rifiutate (RF-044, UC-044, AC-US024-01).
 security:
   - bearerAuth: []
 tags:
@@ -901,7 +902,9 @@ paths:
       tags: [Open Data]
       operationId: listOpenRoadEvents
       summary: Cantieri, chiusure e ordinanze pubblicati
-      description: Dati pubblicati in formato JSON o GeoJSON, selezionabile con l'header `Accept`. Un formato non supportato restituisce 406 con i formati accettati (RF-026, UC-026, UC-048, AC-US019-01).
+      description: Dati pubblicati in formato JSON o GeoJSON, selezionabile con l'header `Accept`. Richiede una chiave API valida. Un formato non supportato restituisce 406 con i formati accettati (RF-026, UC-026, UC-048, AC-US019-01, AC-US019-02).
+      security:
+        - apiKeyAuth: []
       parameters:
         - name: Accept
           in: header
@@ -933,7 +936,9 @@ paths:
       tags: [Open Data]
       operationId: listOpenTrafficAggregates
       summary: Dati aggregati e anonimizzati sul traffico
-      description: Flussi, tempi di percorrenza e criticità ricorrenti, anonimizzati (RF-020, RF-026, UC-026, AC-US016-02).
+      description: Flussi, tempi di percorrenza e criticità ricorrenti, anonimizzati. Richiede una chiave API valida (RF-020, RF-026, UC-026, AC-US016-02, AC-US019-02).
+      security:
+        - apiKeyAuth: []
       parameters:
         - name: from
           in: query
@@ -966,6 +971,38 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /open-data/datasets/{datasetId}:
+    parameters:
+      - $ref: '#/components/parameters/DatasetId'
+    get:
+      tags: [Open Data]
+      operationId: downloadOpenDataset
+      summary: Download manuale di un dataset Open Data dal portale
+      description: Download diretto del dataset dal portale web istituzionale, in JSON o GeoJSON. È un'estensione di UC-026 e non richiede una chiave API. Un formato non supportato restituisce 406 (RF-026, UC-026, AC-US019-03).
+      security: []
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+            enum: [application/json, application/geo+json]
+      responses:
+        '200':
+          description: Dataset.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {}
+            application/geo+json:
+              schema:
+                $ref: '#/components/schemas/FeatureCollection'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
   /openapi.json:
     get:
       tags: [Open Data]
@@ -1607,6 +1644,11 @@ components:
       type: http
       scheme: bearer
       description: Token di sessione ottenuto con login o autenticazione federata. Per le funzioni PA è richiesta anche l'MFA (RF-043, RF-049).
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Chiave di accesso per i sistemi terzi alle API Open Data. Una chiave non valida o revocata restituisce 401; il superamento del limite di chiamate restituisce 429 (RF-026, UC-026, AC-US019-02).
   parameters:
     FeatureId:
       name: featureId
@@ -1680,6 +1722,12 @@ components:
       required: true
       schema:
         $ref: '#/components/schemas/DataType'
+    DatasetId:
+      name: datasetId
+      in: path
+      required: true
+      schema:
+        type: string
   responses:
     BadRequest:
       description: Richiesta non valida; il corpo indica i campi errati.
@@ -1695,6 +1743,12 @@ components:
             $ref: '#/components/schemas/Error'
     Forbidden:
       description: Permessi insufficienti per il ruolo dell'operatore. Il tentativo viene registrato nel log di audit (RF-045, UC-045).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Risorsa non trovata.
       content:
         application/json:
           schema:
