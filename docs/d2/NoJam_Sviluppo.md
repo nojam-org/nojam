@@ -23,6 +23,7 @@
 - [Sprint 3 – Routing e Smart Governance PA](#sprint-3--routing-e-smart-governance-pa)
 - [Sprint 4 – Esperienza utente completata](#sprint-4--esperienza-utente-completata)
 - [Sprint 5 – PA avanzata: piano neve, emergenze, ruoli e import](#sprint-5--pa-avanzata-piano-neve-emergenze-ruoli-e-import)
+- [Sprint 6 – Dati aperti, reportistica, sicurezza e supporto](#sprint-6--dati-aperti-reportistica-sicurezza-e-supporto)
 - [Deployment](#deployment)
 - [Account di prova](#account-di-prova)
 - [Diagrammi finali](#diagrammi-finali)
@@ -173,6 +174,10 @@ Le epiche raggruppano le user story per area funzionale. Non coincidono con gli 
 | navigazione-assistita | Fornire indicazioni visive e vocali passo-passo durante la guida, con ricerca di indirizzi e POI, anteprima e simulazione del viaggio e ricalcolo in caso di deviazioni. | US-007 | RF-030, RF-031, RF-032 | Sprint 4 |
 | mappa-e-mobilita | Mostrare sulla mappa la disponibilità dei parcheggi e le linee del trasporto pubblico, con ultimo valore noto e avvio dell'itinerario verso il parcheggio selezionato. | US-022 | RF-024 | Sprint 4 |
 | piano-neve-ed-emergenze | Consentire alla PA di pianificare lo sgombero neve con stato delle tratte aggiornato e di attivare la modalità Emergenza Viabilità con allerte ad alta priorità. | US-014, US-015 | RF-018, RF-027 | Sprint 5 |
+| reporting-e-analisi | Fornire alla PA report aggregati e anonimizzati su flussi e criticità del traffico, esportabili in PDF o CSV. | US-016 | RF-020 | Sprint 6 |
+| open-data-e-integrazioni | Esporre API pubbliche documentate in OpenAPI 3.0 e dataset Open Data della viabilità, con autenticazione e limitazione delle chiamate. | US-019 | RF-026, RF-048 | Sprint 6 |
+| supporto-e-feedback | Fornire agli utenti un canale per segnalare bug e suggerimenti al Supporto Tecnico, con invio differito e stato del ticket. | US-021 | RF-012 | Sprint 6 |
+| sicurezza-e-dati | Proteggere comunicazioni e dati sensibili con TLS 1.2+ in transito e cifratura a riposo. | US-024 | RF-044 | Sprint 6 |
 
 ---
 
@@ -200,17 +205,22 @@ La capacità del team è di 3 membri per 20 story point a sprint. Il valore è u
 | US-015 | Attivazione della modalità Emergenza Viabilità | piano-neve-ed-emergenze | RF-027 | UC-027 | 5 | Sprint 5 |
 | US-017 | Gestione ruoli e audit log degli operatori PA | smart-governance-pa | RF-034, RF-035 | UC-034, UC-035 | 3 | Sprint 5 |
 | US-018 | Importazione massiva dei dati di viabilità | smart-governance-pa | RF-036 | UC-036 | 5 | Sprint 5 |
+| US-016 | Analisi aggregate e reportistica del traffico | reporting-e-analisi | RF-020 | UC-020 | 5 | Sprint 6 |
+| US-019 | Esposizione di API Open Data verso sistemi terzi | open-data-e-integrazioni | RF-026, RF-048 | UC-026, UC-048 | 5 | Sprint 6 |
+| US-021 | Invio di feedback ed errori al Supporto Tecnico | supporto-e-feedback | RF-012 | UC-012 | 3 | Sprint 6 |
+| US-024 | Cifratura delle comunicazioni e dei dati sensibili | sicurezza-e-dati | RF-044 | UC-044 | 5 | Sprint 6 |
 
 - **Sprint 1**: 14 SP su 20
 - **Sprint 2**: 15 SP su 20
 - **Sprint 3**: 18 SP su 20
 - **Sprint 4**: 19 SP su 20
 - **Sprint 5**: 18 SP su 20
-- **Totale**: 84 SP su 100
+- **Sprint 6**: 18 SP su 20
+- **Totale**: 102 SP su 120
 
-> Le stime SP degli Sprint 4 e 5 sono proposte e da confermare al team.
+> Le stime SP degli Sprint 4, 5 e 6 sono proposte e da confermare al team.
 
-Le altre user story di D1 (US-008, US-016, US-019, US-021, US-023, US-024, US-025, US-026, US-027, US-028) restano fuori dal perimetro del D2 e sono riportate in `docs/backlog.md` come `todo`.
+Le altre user story di D1 (US-008, US-023, US-025, US-026, US-027, US-028) restano fuori dal perimetro del D2 e sono riportate in `docs/backlog.md` come `todo`.
 
 ---
 
@@ -613,6 +623,87 @@ Da compilare alla chiusura dello sprint, con i dati reali del team.
 - **Problemi riscontrati**: da annotare. Punti da verificare: propagazione dell'emergenza al routing (AC-US015-03), non modificabilità del log di audit (AC-US017-03), ripristino in caso di importazione interrotta (UC-036, eccezione 3).
 - **Decisioni prese**: differenze rispetto al piano e motivazioni.
 - **Metriche**: US completate su 4 pianificate; SP completati su 18 pianificati; test passati; velocity da confrontare con quella dello Sprint 4.
+
+---
+
+## Sprint 6 – Dati aperti, reportistica, sicurezza e supporto
+
+**Obiettivo.** La PA consulta ed esporta report aggregati sulla viabilità, sistemi terzi accedono ai dati aperti tramite API documentate, gli utenti inviano feedback al Supporto Tecnico e le comunicazioni e i dati sensibili sono cifrati.
+
+**Capacità.** 3 membri per 20 SP. Lo sprint impegna 18 SP (US-016 5, US-019 5, US-021 3, US-024 5), con 2 SP di margine. Le stime sono proposte e da confermare al team.
+
+### Sprint backlog
+
+| US | User story | SP | RF / UC | Criteri di accettazione |
+|---|---|---|---|---|
+| US-016 | Analisi aggregate e reportistica del traffico | 5 | RF-020 / UC-020 | AC-US016-01 … 03 |
+| US-019 | Esposizione di API Open Data verso sistemi terzi | 5 | RF-026, RF-048 / UC-026, UC-048 | AC-US019-01 … 03 |
+| US-021 | Invio di feedback ed errori al Supporto Tecnico | 3 | RF-012 / UC-012 | AC-US021-01 … 04 |
+| US-024 | Cifratura delle comunicazioni e dei dati sensibili | 5 | RF-044 / UC-044 | AC-US024-01 … 03 |
+
+Le epiche `reporting-e-analisi`, `open-data-e-integrazioni`, `supporto-e-feedback` e `sicurezza-e-dati` entrano in questo sprint con i relativi file `intent.md`.
+
+### US-016 – Analisi aggregate e reportistica del traffico
+
+Riferimenti: RF-020 · UC-020 · 5 SP · epica reporting-e-analisi.
+
+- **Specifica**: `docs/d2/specs/reporting-e-analisi/us-016-report-traffico/spec.md`
+- **Piano**: `docs/d2/specs/reporting-e-analisi/us-016-report-traffico/plan.md`
+
+Punti chiave:
+- Report su tempi di percorrenza e colli di bottiglia per area e periodo.
+- Dati aggregati e anonimizzati prima dell'esposizione.
+- Esportazione in PDF o CSV.
+
+### US-019 – Esposizione di API Open Data verso sistemi terzi
+
+Riferimenti: RF-026 · RF-048 · UC-026 · UC-048 · 5 SP · epica open-data-e-integrazioni.
+
+- **Specifica**: `docs/d2/specs/open-data-e-integrazioni/us-019-api-open-data/spec.md`
+- **Piano**: `docs/d2/specs/open-data-e-integrazioni/us-019-api-open-data/plan.md`
+
+Punti chiave:
+- API pubbliche documentate in OpenAPI 3.0, con risposta in JSON o GeoJSON.
+- Autenticazione delle chiamate e risposta 429 al superamento del rate limit.
+- Download manuale dei dataset dal portale web.
+
+### US-021 – Invio di feedback ed errori al Supporto Tecnico
+
+Riferimenti: RF-012 · UC-012 · 3 SP · epica supporto-e-feedback.
+
+- **Specifica**: `docs/d2/specs/supporto-e-feedback/us-021-feedback-supporto/spec.md`
+- **Piano**: `docs/d2/specs/supporto-e-feedback/us-021-feedback-supporto/plan.md`
+
+Punti chiave:
+- Invio di descrizione testuale con allegati facoltativi.
+- Riferimento univoco e stato del ticket consultabile.
+- Invio differito in assenza di connessione, senza perdita di dati.
+
+### US-024 – Cifratura delle comunicazioni e dei dati sensibili
+
+Riferimenti: RF-044 · UC-044 · 5 SP · epica sicurezza-e-dati.
+
+- **Specifica**: `docs/d2/specs/sicurezza-e-dati/us-024-cifratura/spec.md`
+- **Piano**: `docs/d2/specs/sicurezza-e-dati/us-024-cifratura/plan.md`
+
+Punti chiave:
+- TLS 1.2 o superiore per ogni comunicazione; connessioni in chiaro rifiutate.
+- Cifratura a riposo di password (hashing salato), token, posizioni GPS grezze e log di audit.
+- Blocco del record e alert in caso di errore di decifratura.
+
+### Diagrammi di fine Sprint 6
+
+- **Component diagram**: `docs/d2/diagrams/CMP-S6.md`
+- **Class diagram**: `docs/d2/diagrams/CLS-S6.md`
+
+### Retrospettiva Sprint 6
+
+Da compilare alla chiusura dello sprint, con i dati reali del team.
+
+- **Cosa ha funzionato**: da annotare.
+- **Problemi riscontrati**: da annotare. Punti da verificare: anonimizzazione dei report (AC-US016-02), rate limit e chiavi API (AC-US019-02), conformità TLS e gestione delle chiavi di cifratura (AC-US024-01, AC-US024-02).
+- **Decisioni prese**: differenze rispetto al piano e motivazioni.
+- **Metriche**: US completate su 4 pianificate; SP completati su 18 pianificati; test passati; velocity da confrontare con quella dello Sprint 5.
 
 ---
 
