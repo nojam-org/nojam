@@ -1,6 +1,6 @@
 # Class diagram - finale (CLS-FIN)
 
-Riferimenti: tutte le US del perimetro D2 (US-001, US-002, US-004, US-005, US-006, US-009, US-010, US-011, US-012, US-013).
+Riferimenti: tutte le US del perimetro D2 (US-001, US-002, US-003, US-004, US-005, US-006, US-007, US-009, US-010, US-011, US-012, US-013, US-020, US-022).
 
 Il diagramma riporta le entità del dominio consolidate a fine progetto. Gli attributi sono indicativi e vanno confermati in fase di implementazione; le sezioni "Domande aperte" delle specifiche indicano i punti ancora da definire.
 
@@ -96,6 +96,38 @@ classDiagram
         +Date timestamp
     }
 
+    class AccountDeletionRequest {
+        +String userId
+        +String metodoConferma
+        +Date richiestaAt
+        +String stato
+    }
+
+    class UserPreference {
+        +String lingua
+        +Object impostazioniGenerali
+    }
+
+    class NavigationStep {
+        +String istruzione
+        +Number distanza
+        +Object geometria
+    }
+
+    class Parking {
+        +String nome
+        +Object coordinate
+        +Number occupazione
+        +Date rilevatoAt
+        +Boolean colonnineEV
+        +Boolean stalliRiservati
+    }
+
+    class TransitLine {
+        +String nome
+        +Object geometria
+    }
+
     User "1" --> "0..*" UserConsent
     User "1" --> "0..*" SavedPlace
     User "1" --> "0..*" SavedRoute
@@ -104,6 +136,8 @@ classDiagram
     User "1" --> "0..*" Notification
     User "1" --> "0..*" PlannedTrip
     User "1" --> "0..*" AuditLog
+    User "1" --> "0..*" AccountDeletionRequest
+    User "1" --> "1" UserPreference
     IngestionSource "1" --> "0..*" IngestionLog
 ```
 

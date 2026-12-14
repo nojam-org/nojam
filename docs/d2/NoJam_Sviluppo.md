@@ -21,6 +21,7 @@
 - [Sprint 1 – Accesso, mappa e luoghi](#sprint-1--accesso-mappa-e-luoghi)
 - [Sprint 2 – Segnalazioni e community](#sprint-2--segnalazioni-e-community)
 - [Sprint 3 – Routing e Smart Governance PA](#sprint-3--routing-e-smart-governance-pa)
+- [Sprint 4 – Esperienza utente completata](#sprint-4--esperienza-utente-completata)
 - [Deployment](#deployment)
 - [Account di prova](#account-di-prova)
 - [Diagrammi finali](#diagrammi-finali)
@@ -93,7 +94,9 @@ nojam/
     ├── segnalazioni-e-community/
     ├── notifiche-e-preferenze/
     ├── routing-e-pianificazione/
-    └── smart-governance-pa/
+    ├── smart-governance-pa/
+    ├── navigazione-assistita/
+    └── mappa-e-mobilita/
 ```
 
 Il file `intent.md` di un'epica nasce nello sprint in cui entra la prima US di quell'epica. L'intent di tutte le epiche è riportato nella sezione [Epiche](#epiche).
@@ -158,13 +161,15 @@ Le epiche raggruppano le user story per area funzionale. Non coincidono con gli 
 
 | Epica | Intent | User story | RF | Sprint in cui nasce |
 |---|---|---|---|---|
-| autenticazione-e-profilo | Consentire registrazione, login, gestione consensi e dati utente in modo sicuro e GDPR-compliant. | US-001, US-004 | RF-001, RF-002, RF-037, RF-038, RF-049 | Sprint 1 |
+| autenticazione-e-profilo | Consentire registrazione, login, gestione consensi e dati utente in modo sicuro e GDPR-compliant. | US-001, US-003, US-004 | RF-001, RF-002, RF-003, RF-007, RF-029, RF-037, RF-038, RF-049 | Sprint 1 |
 | mappa-e-consultazione | Fornire mappa interattiva accessibile anche ad utenti anonimi con traffico, cantieri, ordinanze e piano neve. | US-002 | RF-006, RF-017 | Sprint 1 |
 | luoghi-e-offline | Permettere il salvataggio di luoghi e percorsi e la consultazione offline base. | US-005 | RF-005, RF-023 | Sprint 1 |
 | segnalazioni-e-community | Consentire invio segnalazioni in tempo reale, moderazione automatica e reputation scoring. | US-009, US-010 | RF-009, RF-014, RF-015, RF-022, RF-025 | Sprint 2 |
-| notifiche-e-preferenze | Configurare notifiche avanzate e inviare alert preventivi su percorsi ed eventi. | US-011 | RF-010, RF-021, RF-040, RF-041 | Sprint 2 |
+| notifiche-e-preferenze | Configurare notifiche avanzate e inviare alert preventivi su percorsi ed eventi. | US-011, US-020 | RF-004, RF-010, RF-021, RF-040, RF-041, RF-042 | Sprint 2 |
 | routing-e-pianificazione | Calcolare percorsi ottimali integrando dati PA e segnalazioni validate, anche per partenze future. | US-006 | RF-016, RF-028 | Sprint 3 |
 | smart-governance-pa | Fornire strumenti alla PA per importare, pubblicare e gestire dati di viabilità e validare segnalazioni. | US-012, US-013 | RF-013, RF-019, RF-047, RF-048 | Sprint 3 |
+| navigazione-assistita | Fornire indicazioni visive e vocali passo-passo durante la guida, con ricerca di indirizzi e POI, anteprima e simulazione del viaggio e ricalcolo in caso di deviazioni. | US-007 | RF-030, RF-031, RF-032 | Sprint 4 |
+| mappa-e-mobilita | Mostrare sulla mappa la disponibilità dei parcheggi e le linee del trasporto pubblico, con ultimo valore noto e avvio dell'itinerario verso il parcheggio selezionato. | US-022 | RF-024 | Sprint 4 |
 
 ---
 
@@ -184,13 +189,20 @@ La capacità del team è di 3 membri per 20 story point a sprint. Il valore è u
 | US-006 | Calcolo e ottimizzazione dei percorsi (Routing Predittivo) | routing-e-pianificazione | RF-016, RF-028 | UC-016, UC-028 | 8 | Sprint 3 |
 | US-012 | Ingestion automatica dei dati ufficiali della PA | smart-governance-pa | RF-013, RF-047 | UC-013, UC-047 | 5 | Sprint 3 |
 | US-013 | Dashboard di Smart Governance e gestione cantieri | smart-governance-pa | RF-019, RF-043, RF-045 | UC-019, UC-043, UC-045 | 5 | Sprint 3 |
+| US-003 | Gestione profilo e chiusura account (GDPR) | autenticazione-e-profilo | RF-003, RF-007, RF-029 | UC-003, UC-007, UC-029 | 3 | Sprint 4 |
+| US-007 | Navigazione assistita Turn-by-Turn e simulazione | navigazione-assistita | RF-030, RF-031, RF-032 | UC-030, UC-031, UC-032 | 8 | Sprint 4 |
+| US-020 | Gestione delle preferenze e cambio lingua | notifiche-e-preferenze | RF-004, RF-042 | UC-004, UC-042 | 3 | Sprint 4 |
+| US-022 | Parcheggi e trasporto pubblico sulla mappa | mappa-e-mobilita | RF-024 | UC-024 | 5 | Sprint 4 |
 
 - **Sprint 1**: 14 SP su 20
 - **Sprint 2**: 15 SP su 20
 - **Sprint 3**: 18 SP su 20
-- **Totale**: 47 SP su 60
+- **Sprint 4**: 19 SP su 20
+- **Totale**: 66 SP su 80
 
-Le altre user story di D1 (US-003, US-007, US-008, US-014, US-015, US-016, US-017, US-018, US-019, US-020, US-021, US-022, US-023, US-024, US-025, US-026, US-027, US-028) restano fuori dal perimetro del D2 e sono riportate in `docs/backlog.md` come `todo`.
+> Le stime SP del Sprint 4 sono proposte e da confermare al team.
+
+Le altre user story di D1 (US-008, US-014, US-015, US-016, US-017, US-018, US-019, US-021, US-023, US-024, US-025, US-026, US-027, US-028) restano fuori dal perimetro del D2 e sono riportate in `docs/backlog.md` come `todo`.
 
 ---
 
@@ -434,6 +446,87 @@ Da compilare alla chiusura dello sprint, con i dati reali del team.
 
 ---
 
+## Sprint 4 – Esperienza utente completata
+
+**Obiettivo.** Gli utenti autenticati gestiscono profilo e chiusura account nel rispetto del GDPR, ricevono indicazioni turn-by-turn con anteprima e simulazione del viaggio, configurano lingua e preferenze e visualizzano parcheggi e trasporto pubblico sulla mappa.
+
+**Capacità.** 3 membri per 20 SP. Lo sprint impegna 19 SP (US-003 3, US-007 8, US-020 3, US-022 5), con 1 SP di margine. Le stime sono proposte e da confermare al team.
+
+### Sprint backlog
+
+| US | User story | SP | RF / UC | Criteri di accettazione |
+|---|---|---|---|---|
+| US-003 | Gestione profilo e chiusura account (GDPR) | 3 | RF-003, RF-007, RF-029 / UC-003, UC-007, UC-029 | AC-US003-01 … 03 |
+| US-007 | Navigazione assistita Turn-by-Turn e simulazione | 8 | RF-030, RF-031, RF-032 / UC-030, UC-031, UC-032 | AC-US007-01 … 05 |
+| US-020 | Gestione delle preferenze e cambio lingua | 3 | RF-004, RF-042 / UC-004, UC-042 | AC-US020-01 … 03 |
+| US-022 | Parcheggi e trasporto pubblico sulla mappa | 5 | RF-024 / UC-024 | AC-US022-01 … 04 |
+
+Le epiche `navigazione-assistita` e `mappa-e-mobilita` entrano in questo sprint con i relativi file `intent.md`; `autenticazione-e-profilo` e `notifiche-e-preferenze` vengono estese con le nuove user story.
+
+### US-003 – Gestione profilo e chiusura account (GDPR)
+
+Riferimenti: RF-003 · RF-007 · RF-029 · UC-003 · UC-007 · UC-029 · 3 SP · epica autenticazione-e-profilo.
+
+- **Specifica**: `docs/d2/specs/autenticazione-e-profilo/us-003-profilo-chiusura/spec.md`
+- **Piano**: `docs/d2/specs/autenticazione-e-profilo/us-003-profilo-chiusura/plan.md`
+
+Punti chiave:
+- Consultazione e modifica delle informazioni del profilo dalla sezione dedicata.
+- Conferma dell'identità tramite password o codice via email per richiedere l'eliminazione.
+- Invalidazione della sessione, cancellazione dei dati personali e anonimizzazione dei contributi stradali.
+
+### US-007 – Navigazione assistita Turn-by-Turn e simulazione
+
+Riferimenti: RF-030 · RF-031 · RF-032 · UC-030 · UC-031 · UC-032 · 8 SP · epica navigazione-assistita.
+
+- **Specifica**: `docs/d2/specs/navigazione-assistita/us-007-navigazione-turn-by-turn/spec.md`
+- **Piano**: `docs/d2/specs/navigazione-assistita/us-007-navigazione-turn-by-turn/plan.md`
+
+Punti chiave:
+- Ricerca di indirizzi e POI tramite geocoding e anteprima del tracciato prima della partenza.
+- Istruzioni visive e vocali turn-by-turn aggiornate dalla posizione GPS, con ricalcolo in caso di deviazione o nuova criticità.
+- Simulazione animata del percorso e visualizzazione a contrasto elevato durante la guida.
+
+### US-020 – Gestione delle preferenze e cambio lingua
+
+Riferimenti: RF-004 · RF-042 · UC-004 · UC-042 · 3 SP · epica notifiche-e-preferenze.
+
+- **Specifica**: `docs/d2/specs/notifiche-e-preferenze/us-020-lingua-preferenze/spec.md`
+- **Piano**: `docs/d2/specs/notifiche-e-preferenze/us-020-lingua-preferenze/plan.md`
+
+Punti chiave:
+- Cambio immediato tra italiano, inglese e tedesco sull'interfaccia e sui messaggi di sistema, senza riavvio.
+- Preferenze memorizzate localmente e sincronizzate con il profilo per gli utenti autenticati.
+- Fallback all'italiano per le stringhe di localizzazione mancanti.
+
+### US-022 – Parcheggi e trasporto pubblico sulla mappa
+
+Riferimenti: RF-024 · UC-024 · 5 SP · epica mappa-e-mobilita.
+
+- **Specifica**: `docs/d2/specs/mappa-e-mobilita/us-022-parcheggi-trasporto/spec.md`
+- **Piano**: `docs/d2/specs/mappa-e-mobilita/us-022-parcheggi-trasporto/plan.md`
+
+Punti chiave:
+- Livello "Parcheggi e mobilità pubblica" con occupazione delle aree di sosta e linee del trasporto pubblico.
+- Fallback all'ultimo valore noto con l'orario del rilevamento quando i dati in tempo reale non sono disponibili.
+- Avvio dell'itinerario verso il parcheggio selezionato e filtri per colonnine EV e stalli riservati.
+
+### Diagrammi di fine Sprint 4
+
+- **Component diagram**: `docs/d2/diagrams/CMP-S4.md`
+- **Class diagram**: `docs/d2/diagrams/CLS-S4.md`
+
+### Retrospettiva Sprint 4
+
+Da compilare alla chiusura dello sprint, con i dati reali del team.
+
+- **Cosa ha funzionato**: da annotare.
+- **Problemi riscontrati**: da annotare. Punti da verificare: complessità della navigazione turn-by-turn (AC-US007-02, AC-US007-03), affidabilità dei feed dei parcheggi (AC-US022-02), completezza delle traduzioni (AC-US020-03).
+- **Decisioni prese**: differenze rispetto al piano e motivazioni.
+- **Metriche**: US completate su 4 pianificate; SP completati su 19 pianificati; test passati; velocity da confrontare con quella degli sprint precedenti.
+
+---
+
 ## Deployment
 
 Il backend è ospitato su **Render** all'indirizzo: `https://[backend-url].onrender.com/` (da definire).
@@ -462,7 +555,7 @@ Per problemi con il deploy contattare: [da indicare].
 
 ## Diagrammi finali
 
-Di seguito i diagrammi dei componenti e delle classi ottenuti alla fine di tutti gli sprint. Le due viste finali consolidano le porzioni mostrate nei singoli incrementi.
+Di seguito i diagrammi dei componenti e delle classi ottenuti alla fine di tutti gli sprint (1-4). Le due viste finali consolidano le porzioni mostrate nei singoli incrementi.
 
 - **Component diagram finale**: `docs/d2/diagrams/CMP-FIN.md`
 - **Class diagram finale**: `docs/d2/diagrams/CLS-FIN.md`
