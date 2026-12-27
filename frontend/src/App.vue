@@ -1,6 +1,3 @@
 <template>
-  <main>
-    <h1>NoJam</h1>
-    <router-view />
-  </main>
+  <router-view />
 </template>
