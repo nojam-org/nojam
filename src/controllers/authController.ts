@@ -44,6 +44,24 @@ export class AuthController {
     }
   };
 
+  requestPasswordRecovery = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await this.authService.requestPasswordRecovery(req.body?.email);
+      res.status(202).end();
+    } catch (err) {
+      handleError(err, res, next);
+    }
+  };
+
+  resetPassword = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await this.authService.resetPassword(req.body?.token, req.body?.password);
+      res.status(204).end();
+    } catch (err) {
+      handleError(err, res, next);
+    }
+  };
+
   login = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const session = await this.authService.login(req.body?.email, req.body?.password);

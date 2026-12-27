@@ -108,6 +108,49 @@ export class AuthService {
     };
   }
 
+  async requestPasswordRecovery(email: string): Promise<void> {
+    if (!email?.trim()) {
+      throw new AuthError("Richiesta non conforme", 400);
+    }
+
+    const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
+      "+passwordResetTokenHash +passwordResetExpiresAt",
+    );
+
+    if (!user || user.provider !== "local") {
+      return;
+    }
+
+    const resetToken = randomBytes(32).toString("hex");
+    user.passwordResetTokenHash = hashToken(resetToken);
+    user.passwordResetExpiresAt = new Date(Date.now() + VERIFICATION_TTL_MS);
+    await user.save();
+
+    await this.mailer.sendPasswordRecoveryEmail(user.email, resetToken);
+  }
+
+  async resetPassword(token: string, password: string): Promise<void> {
+    if (!token?.trim() || !password) {
+      throw new AuthError("Richiesta non conforme", 400);
+    }
+    if (!isValidPassword(password)) {
+      throw new AuthError("La password non rispetta i requisiti minimi", 400);
+    }
+
+    const user = await User.findOne({ passwordResetTokenHash: hashToken(token) }).select(
+      "+passwordResetTokenHash +passwordResetExpiresAt",
+    );
+
+    if (!user || !user.passwordResetExpiresAt || user.passwordResetExpiresAt.getTime() < Date.now()) {
+      throw new AuthError("Token non valido o scaduto", 400);
+    }
+
+    user.passwordHash = await hashPassword(password);
+    user.passwordResetTokenHash = undefined;
+    user.passwordResetExpiresAt = undefined;
+    await user.save();
+  }
+
   async resendVerificationEmail(email: string): Promise<void> {
     if (!email?.trim()) {
       throw new AuthError("Richiesta non conforme", 400);
