@@ -66,4 +66,44 @@ export class AuthService {
 
     return { id: user.id, email: user.email, verified: user.verified };
   }
+
+  async verifyEmail(token: string): Promise<void> {
+    if (!token?.trim()) {
+      throw new AuthError("Token non valido", 400);
+    }
+
+    const user = await User.findOne({
+      emailVerificationTokenHash: hashToken(token),
+    }).select("+emailVerificationTokenHash +emailVerificationExpiresAt");
+
+    if (!user || !user.emailVerificationExpiresAt || user.emailVerificationExpiresAt.getTime() < Date.now()) {
+      throw new AuthError("Token non valido o scaduto", 400);
+    }
+
+    user.verified = true;
+    user.emailVerificationTokenHash = undefined;
+    user.emailVerificationExpiresAt = undefined;
+    await user.save();
+  }
+
+  async resendVerificationEmail(email: string): Promise<void> {
+    if (!email?.trim()) {
+      throw new AuthError("Richiesta non conforme", 400);
+    }
+
+    const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
+      "+emailVerificationTokenHash +emailVerificationExpiresAt",
+    );
+
+    if (!user || user.verified) {
+      return;
+    }
+
+    const verificationToken = randomBytes(32).toString("hex");
+    user.emailVerificationTokenHash = hashToken(verificationToken);
+    user.emailVerificationExpiresAt = new Date(Date.now() + VERIFICATION_TTL_MS);
+    await user.save();
+
+    await this.mailer.sendVerificationEmail(user.email, verificationToken);
+  }
 }
