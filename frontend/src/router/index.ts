@@ -3,6 +3,7 @@ import HomeView from "../views/HomeView.vue";
 import LoginView from "../views/LoginView.vue";
 import RegistrationView from "../views/RegistrationView.vue";
 import PasswordRecoveryView from "../views/PasswordRecoveryView.vue";
+import SavedPlacesView from "../views/SavedPlacesView.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -11,5 +12,6 @@ export const router = createRouter({
     { path: "/login", name: "login", component: LoginView },
     { path: "/register", name: "register", component: RegistrationView },
     { path: "/password-recovery", name: "password-recovery", component: PasswordRecoveryView },
+    { path: "/saved", name: "saved", component: SavedPlacesView },
   ],
 });
