@@ -1,11 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from "vitest";
-import mongoose from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { connectTestDb, disconnectTestDb } from "../helpers/mongo.js";
 import { User } from "../../src/models/User.js";
 import { AuthService, AuthError } from "../../src/services/authService.js";
 import type { Mailer } from "../../src/utils/mailer.js";
 
-let mongo: MongoMemoryServer;
 
 const validInput = {
   firstName: "Mario",
@@ -30,14 +28,12 @@ function tokenFromMailer(mailer: Mailer): string {
 }
 
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
+  await connectTestDb();
   await User.syncIndexes();
 });
 
 afterAll(async () => {
-  await mongoose.disconnect();
-  await mongo.stop();
+  await disconnectTestDb();
 });
 
 beforeEach(async () => {

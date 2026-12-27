@@ -1,11 +1,10 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
-import mongoose, { Types } from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { Types } from "mongoose";
+import { connectTestDb, disconnectTestDb } from "../helpers/mongo.js";
 import { SavedPlace } from "../../src/models/SavedPlace.js";
 import { SavedRoute } from "../../src/models/SavedRoute.js";
 import { SavedPlaceService, SavedItemError, MAX_SAVED_ITEMS } from "../../src/services/savedPlaceService.js";
 
-let mongo: MongoMemoryServer;
 const service = new SavedPlaceService();
 const owner = new Types.ObjectId().toString();
 const other = new Types.ObjectId().toString();
@@ -18,15 +17,13 @@ const route = {
 };
 
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
+  await connectTestDb();
   await SavedPlace.syncIndexes();
   await SavedRoute.syncIndexes();
 });
 
 afterAll(async () => {
-  await mongoose.disconnect();
-  await mongo.stop();
+  await disconnectTestDb();
 });
 
 beforeEach(async () => {

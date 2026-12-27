@@ -1,22 +1,19 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
-import mongoose, { Types } from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { Types } from "mongoose";
+import { connectTestDb, disconnectTestDb } from "../helpers/mongo.js";
 import { SavedPlace } from "../../src/models/SavedPlace.js";
 import { SavedRoute } from "../../src/models/SavedRoute.js";
 
-let mongo: MongoMemoryServer;
 const userId = new Types.ObjectId();
 
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
+  await connectTestDb();
   await SavedPlace.syncIndexes();
   await SavedRoute.syncIndexes();
 });
 
 afterAll(async () => {
-  await mongoose.disconnect();
-  await mongo.stop();
+  await disconnectTestDb();
 });
 
 beforeEach(async () => {
