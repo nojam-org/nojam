@@ -10,6 +10,8 @@ import { authRoutes } from "./routes/auth.js";
 import { userRoutes } from "./routes/users.js";
 import { SavedPlaceService } from "./services/savedPlaceService.js";
 import { SavedPlaceController } from "./controllers/savedPlaceController.js";
+import { ConsentService } from "./services/consentService.js";
+import { ConsentController } from "./controllers/consentController.js";
 import { createMailer, type Mailer } from "./utils/mailer.js";
 
 export interface AppDependencies {
@@ -30,16 +32,18 @@ export function createApp(deps: AppDependencies = {}) {
     res.status(200).json({ status: "ok" });
   });
 
-  const authService = new AuthService(deps.mailer ?? createMailer());
+  const consentService = new ConsentService();
+  const authService = new AuthService(deps.mailer ?? createMailer(), consentService);
   const googleAuthService = new GoogleAuthService(deps.googleVerifier ?? createGoogleTokenVerifier());
   const authController = new AuthController(authService, googleAuthService);
 
   const mapController = new MapController(new MapService());
   const savedPlaceController = new SavedPlaceController(new SavedPlaceService());
+  const consentController = new ConsentController(consentService);
 
   app.use("/auth", authRoutes(authController));
   app.use("/map", mapRoutes(mapController));
-  app.use("/me", userRoutes(savedPlaceController));
+  app.use("/me", userRoutes(savedPlaceController, consentController));
 
   return app;
 }

@@ -4,6 +4,8 @@ import { hashPassword, isValidPassword } from "../utils/password.js";
 import type { Mailer } from "../utils/mailer.js";
 import { verifyPassword } from "../utils/password.js";
 import { signSessionToken } from "../utils/jwt.js";
+import type { ConsentService } from "./consentService.js";
+import { currentDocumentVersions } from "../config/documents.js";
 
 export class AuthError extends Error {
   constructor(
@@ -30,7 +32,10 @@ export function hashToken(token: string): string {
 }
 
 export class AuthService {
-  constructor(private readonly mailer: Mailer) {}
+  constructor(
+    private readonly mailer: Mailer,
+    private readonly consents?: ConsentService,
+  ) {}
 
   async register(input: RegisterInput): Promise<{ id: string; email: string; verified: boolean }> {
     const { firstName, lastName, email, password, birthDate, acceptedTerms } = input;
@@ -63,6 +68,10 @@ export class AuthService {
       emailVerificationTokenHash: hashToken(verificationToken),
       emailVerificationExpiresAt: new Date(Date.now() + VERIFICATION_TTL_MS),
     });
+
+    if (this.consents) {
+      await this.consents.recordTermsAcceptance(user.id, currentDocumentVersions());
+    }
 
     await this.mailer.sendVerificationEmail(normalizedEmail, verificationToken);
 
