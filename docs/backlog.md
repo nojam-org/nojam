@@ -19,7 +19,7 @@ Questo documento riporta lo stato di avanzamento delle user story di NoJam. Gli 
 | US-006 | Calcolo e ottimizzazione dei percorsi (Routing Predittivo) | routing-e-pianificazione | RF-016, RF-028 | UC-016, UC-028 | 8 | sprint-3 |
 | US-007 | Navigazione assistita Turn-by-Turn e simulazione | - | RF-030, RF-031, RF-032 | UC-030, UC-031, UC-032 | - | todo |
 | US-008 | Integrazione con infotainment veicolare | - | RF-033 | UC-033 | - | todo |
-| US-009 | Invio di segnalazioni viarie in tempo reale | segnalazioni-e-community | RF-009, RF-014 | UC-009, UC-014 | 5 | sprint-2 |
+| US-009 | Invio di segnalazioni viarie in tempo reale | segnalazioni-e-community | RF-009, RF-014 | UC-009, UC-014 | 5 | done |
 | US-010 | Moderazione automatica e punteggio di reputazione | segnalazioni-e-community | RF-011, RF-015, RF-022, RF-025 | UC-011, UC-015, UC-022, UC-025 | 5 | sprint-2 |
 | US-011 | Notifiche preventive e configurazione avanzata | notifiche-e-preferenze | RF-010, RF-021, RF-040, RF-041 | UC-010, UC-021, UC-040, UC-041 | 5 | sprint-2 |
 | US-012 | Ingestion automatica dei dati ufficiali della PA | smart-governance-pa | RF-013, RF-047 | UC-013, UC-047 | 5 | sprint-3 |
@@ -44,6 +44,6 @@ Questo documento riporta lo stato di avanzamento delle user story di NoJam. Gli 
 
 | Sprint | Obiettivo | US | SP pianificati | Stato |
 |---|---|---|---|---|
-| Sprint 1 | Accesso, mappa e luoghi | US-001, US-002, US-004, US-005 | 14 | in corso |
-| Sprint 2 | Segnalazioni e community | US-009, US-010, US-011 | 15 | todo |
+| Sprint 1 | Accesso, mappa e luoghi | US-001, US-002, US-004, US-005 | 14 | done |
+| Sprint 2 | Segnalazioni e community | US-009, US-010, US-011 | 15 | in corso |
 | Sprint 3 | Routing e Smart Governance PA | US-006, US-012, US-013 | 18 | todo |

@@ -3,6 +3,10 @@
     <header class="topbar">
       <strong>Mappa</strong>
       <span class="scope">Provincia di Trento</span>
+      <div class="topbar-actions">
+        <RouterLink to="/report" class="action-btn report-btn" aria-label="Invia segnalazione">⚠️ Segnala</RouterLink>
+        <RouterLink to="/saved" class="action-btn" aria-label="Luoghi salvati">⭐ Preferiti</RouterLink>
+      </div>
     </header>
 
     <p v-if="offline" class="notice" role="status">
@@ -180,7 +184,10 @@ onUnmounted(() => {
 
 <style scoped>
 .screen { max-width: 390px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: #fff; color: #1b1f24; font-family: system-ui, sans-serif; position: relative; }
-.topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #e3e7ec; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #e3e7ec; flex-wrap: wrap; gap: 8px; }
+.topbar-actions { display: flex; gap: 6px; }
+.action-btn { padding: 4px 8px; font-size: 11px; border-radius: 4px; text-decoration: none; background: #f0f4f8; color: #1f6fb2; font-weight: 600; border: 1px solid #cce0ff; }
+.action-btn.report-btn { background: #fff0f0; color: #c62828; border-color: #ffcccc; }
 .scope { color: #5a6470; font-size: 12px; }
 .map { flex: 1; min-height: 320px; }
 .sheet { border-top: 1px solid #e3e7ec; background: #fff; max-height: 40vh; overflow-y: auto; }
