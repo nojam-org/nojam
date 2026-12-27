@@ -1,8 +1,13 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { SavedItem } from "./savedItems";
+import type { SavedItem, SavedItemInput } from "./savedItems";
 
 const DB_NAME = "nojam-offline";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
+
+export type PendingOperation =
+  | { opId: string; type: "create"; input: SavedItemInput }
+  | { opId: string; type: "update"; savedItemId: string; input: SavedItemInput }
+  | { opId: string; type: "delete"; savedItemId: string };
 
 interface NoJamDB extends DBSchema {
   savedItems: {
@@ -13,6 +18,10 @@ interface NoJamDB extends DBSchema {
     key: string;
     value: { id: string; downloadedAt: string; data: unknown };
   };
+  pendingOps: {
+    key: string;
+    value: PendingOperation;
+  };
 }
 
 let dbPromise: Promise<IDBPDatabase<NoJamDB>> | null = null;
@@ -20,9 +29,14 @@ let dbPromise: Promise<IDBPDatabase<NoJamDB>> | null = null;
 function db(): Promise<IDBPDatabase<NoJamDB>> {
   if (!dbPromise) {
     dbPromise = openDB<NoJamDB>(DB_NAME, DB_VERSION, {
-      upgrade(database) {
-        database.createObjectStore("savedItems", { keyPath: "id" });
-        database.createObjectStore("routes", { keyPath: "id" });
+      upgrade(database, oldVersion) {
+        if (oldVersion < 1) {
+          database.createObjectStore("savedItems", { keyPath: "id" });
+          database.createObjectStore("routes", { keyPath: "id" });
+        }
+        if (oldVersion < 2) {
+          database.createObjectStore("pendingOps", { keyPath: "opId" });
+        }
       },
     });
   }
@@ -42,6 +56,21 @@ export async function cacheSavedItems(items: SavedItem[]): Promise<void> {
 export async function readCachedSavedItems(): Promise<SavedItem[]> {
   const database = await db();
   return database.getAll("savedItems");
+}
+
+export async function enqueueOperation(op: PendingOperation): Promise<void> {
+  const database = await db();
+  await database.put("pendingOps", op);
+}
+
+export async function readPendingOperations(): Promise<PendingOperation[]> {
+  const database = await db();
+  return database.getAll("pendingOps");
+}
+
+export async function removePendingOperation(opId: string): Promise<void> {
+  const database = await db();
+  await database.delete("pendingOps", opId);
 }
 
 export async function cacheRouteData(id: string, data: unknown): Promise<void> {

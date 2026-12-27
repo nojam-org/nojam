@@ -36,7 +36,8 @@ import { RouterLink } from "vue-router";
 import { savedItemsApi, MAX_SAVED_ITEMS, type SavedItem } from "../utils/savedItems";
 import { ApiError } from "../utils/api";
 import { loadSession } from "../utils/session";
-import { cacheSavedItems, readCachedSavedItems } from "../utils/offlineCache";
+import { cacheSavedItems, readCachedSavedItems, enqueueOperation } from "../utils/offlineCache";
+import { syncPendingOperations } from "../utils/syncQueue";
 
 const items = ref<SavedItem[]>([]);
 const loading = ref(false);
@@ -53,6 +54,10 @@ async function load() {
   error.value = "";
   try {
     if (navigator.onLine) {
+      const sync = await syncPendingOperations(session.token);
+      if (sync.failed.length) {
+        error.value = `${sync.failed.length} modifiche offline non sono state applicate (regola non rispettata).`;
+      }
       items.value = await savedItemsApi.list({ token: session.token });
       await cacheSavedItems(items.value);
     } else {
@@ -72,9 +77,16 @@ async function rename(item: SavedItem) {
   const label = window.prompt("Nuova etichetta", item.label)?.trim();
   const session = loadSession();
   if (!label || !session) return;
+  const { id, ...input } = item;
+  const updated = { ...input, label };
   try {
-    const { id, ...input } = item;
-    await savedItemsApi.update(id, { ...input, label }, { token: session.token });
+    if (offline.value) {
+      await enqueueOperation({ opId: crypto.randomUUID(), type: "update", savedItemId: id, input: updated });
+      items.value = items.value.map((i) => (i.id === id ? { ...i, label } : i));
+      await cacheSavedItems(items.value);
+      return;
+    }
+    await savedItemsApi.update(id, updated, { token: session.token });
     await load();
   } catch (err) {
     error.value = err instanceof ApiError ? err.message : "Modifica non riuscita. Riprova.";
@@ -85,6 +97,12 @@ async function remove(item: SavedItem) {
   const session = loadSession();
   if (!session || !window.confirm(`Eliminare "${item.label}"?`)) return;
   try {
+    if (offline.value) {
+      await enqueueOperation({ opId: crypto.randomUUID(), type: "delete", savedItemId: item.id });
+      items.value = items.value.filter((i) => i.id !== item.id);
+      await cacheSavedItems(items.value);
+      return;
+    }
     await savedItemsApi.remove(item.id, { token: session.token });
     await load();
   } catch (err) {
