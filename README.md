@@ -5,21 +5,21 @@
 
 **NoJam** integrates authoritative data from municipal bodies with crowdsourced user updates to provide high-granularity, real-time traffic management and dynamic routing.
 
-## Installazione ed esecuzione
+## Installation and running
 
-Requisiti: Node.js 22 o superiore, npm.
+Requirements: Node.js 22 or newer, npm, and a MongoDB instance (local or Atlas).
 
 ```bash
 # Backend (Express + TypeScript)
 npm install
-cp .env.example .env        # compilare le variabili, mai committare .env
-npm run dev                 # API su http://localhost:3000
-npm test                    # test con Vitest
+cp .env.example .env        # fill in the variables; never commit .env
+npm run dev                 # API on http://localhost:3000 (requires MONGODB_URI)
+npm test                    # tests with Vitest (uses MONGO_URI if set, otherwise an in-memory MongoDB)
 npm run typecheck
 
 # Frontend (Vue 3 + TypeScript)
 cd frontend
 npm install
-npm run dev                 # app su http://localhost:5173
+npm run dev                 # app on http://localhost:5173 (map at /map)
 npm run build
 ```

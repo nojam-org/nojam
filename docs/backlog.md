@@ -12,7 +12,7 @@ Questo documento riporta lo stato di avanzamento delle user story di NoJam. Gli 
 | US | User story | Epica | RF | UC | SP | Stato |
 |---|---|---|---|---|---|---|
 | US-001 | Registrazione utente standard e tramite identità digitale | autenticazione-e-profilo | RF-001, RF-002, RF-049 | UC-001, UC-002, UC-049 | 3 | done |
-| US-002 | Consultazione della mappa interattiva senza autenticazione | mappa-e-consultazione | RF-006, RF-017 | UC-006, UC-017 | 5 | sprint-1 |
+| US-002 | Consultazione della mappa interattiva senza autenticazione | mappa-e-consultazione | RF-006, RF-017 | UC-006, UC-017 | 5 | done |
 | US-003 | Gestione profilo e chiusura account (GDPR) | - | RF-003, RF-007, RF-029 | UC-003, UC-007, UC-029 | - | todo |
 | US-004 | Gestione dei consensi privacy e cookie | autenticazione-e-profilo | RF-008, RF-037, RF-038 | UC-008, UC-037, UC-038 | 3 | sprint-1 |
 | US-005 | Salvataggio di luoghi e percorsi preferiti | luoghi-e-offline | RF-005, RF-023 | UC-005, UC-023 | 3 | sprint-1 |
