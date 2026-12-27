@@ -4,6 +4,7 @@ import LoginView from "../views/LoginView.vue";
 import RegistrationView from "../views/RegistrationView.vue";
 import PasswordRecoveryView from "../views/PasswordRecoveryView.vue";
 import MapView from "../views/MapView.vue";
+import SavedPlacesView from "../views/SavedPlacesView.vue";
 import { requireAuth } from "./guards";
 
 export const router = createRouter({
@@ -14,6 +15,7 @@ export const router = createRouter({
     { path: "/login", name: "login", component: LoginView },
     { path: "/register", name: "register", component: RegistrationView },
     { path: "/password-recovery", name: "password-recovery", component: PasswordRecoveryView },
+    { path: "/saved", name: "saved", component: SavedPlacesView, meta: { requiresAuth: true } },
   ],
 });
 

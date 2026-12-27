@@ -7,6 +7,9 @@ import { AuthService } from "./services/authService.js";
 import { GoogleAuthService, createGoogleTokenVerifier, type GoogleTokenVerifier } from "./services/googleAuthService.js";
 import { AuthController } from "./controllers/authController.js";
 import { authRoutes } from "./routes/auth.js";
+import { userRoutes } from "./routes/users.js";
+import { SavedPlaceService } from "./services/savedPlaceService.js";
+import { SavedPlaceController } from "./controllers/savedPlaceController.js";
 import { createMailer, type Mailer } from "./utils/mailer.js";
 
 export interface AppDependencies {
@@ -32,9 +35,11 @@ export function createApp(deps: AppDependencies = {}) {
   const authController = new AuthController(authService, googleAuthService);
 
   const mapController = new MapController(new MapService());
+  const savedPlaceController = new SavedPlaceController(new SavedPlaceService());
 
   app.use("/auth", authRoutes(authController));
   app.use("/map", mapRoutes(mapController));
+  app.use("/me", userRoutes(savedPlaceController));
 
   return app;
 }

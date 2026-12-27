@@ -15,7 +15,7 @@ Questo documento riporta lo stato di avanzamento delle user story di NoJam. Gli 
 | US-002 | Consultazione della mappa interattiva senza autenticazione | mappa-e-consultazione | RF-006, RF-017 | UC-006, UC-017 | 5 | done |
 | US-003 | Gestione profilo e chiusura account (GDPR) | - | RF-003, RF-007, RF-029 | UC-003, UC-007, UC-029 | - | todo |
 | US-004 | Gestione dei consensi privacy e cookie | autenticazione-e-profilo | RF-008, RF-037, RF-038 | UC-008, UC-037, UC-038 | 3 | sprint-1 |
-| US-005 | Salvataggio di luoghi e percorsi preferiti | luoghi-e-offline | RF-005, RF-023 | UC-005, UC-023 | 3 | sprint-1 |
+| US-005 | Salvataggio di luoghi e percorsi preferiti | luoghi-e-offline | RF-005, RF-023 | UC-005, UC-023 | 3 | done (routing offline rimandato a US-006) |
 | US-006 | Calcolo e ottimizzazione dei percorsi (Routing Predittivo) | routing-e-pianificazione | RF-016, RF-028 | UC-016, UC-028 | 8 | sprint-3 |
 | US-007 | Navigazione assistita Turn-by-Turn e simulazione | - | RF-030, RF-031, RF-032 | UC-030, UC-031, UC-032 | - | todo |
 | US-008 | Integrazione con infotainment veicolare | - | RF-033 | UC-033 | - | todo |
