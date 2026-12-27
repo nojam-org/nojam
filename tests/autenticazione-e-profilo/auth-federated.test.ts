@@ -1,11 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from "vitest";
-import mongoose from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { connectTestDb, disconnectTestDb } from "../helpers/mongo.js";
 import { User } from "../../src/models/User.js";
 import { AuthError } from "../../src/services/authService.js";
 import { GoogleAuthService, type GoogleTokenVerifier } from "../../src/services/googleAuthService.js";
 
-let mongo: MongoMemoryServer;
 const redirectUri = "http://localhost:3000/auth/federated/google/callback";
 
 function verifierReturning(profile: { sub: string; email: string; firstName: string; lastName: string }) {
@@ -16,14 +14,12 @@ function verifierReturning(profile: { sub: string; email: string; firstName: str
 }
 
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
+  await connectTestDb();
   await User.syncIndexes();
 });
 
 afterAll(async () => {
-  await mongoose.disconnect();
-  await mongo.stop();
+  await disconnectTestDb();
 });
 
 beforeEach(async () => {

@@ -1,19 +1,15 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
-import mongoose from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { connectTestDb, disconnectTestDb } from "../helpers/mongo.js";
 import { User } from "../../src/models/User.js";
 
-let mongo: MongoMemoryServer;
 
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
+  await connectTestDb();
   await User.syncIndexes();
 });
 
 afterAll(async () => {
-  await mongoose.disconnect();
-  await mongo.stop();
+  await disconnectTestDb();
 });
 
 beforeEach(async () => {

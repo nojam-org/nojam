@@ -9,11 +9,24 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, body: unknown): Promise<T | undefined> {
+export interface ApiRequestOptions {
+  token?: string;
+}
+
+export async function apiRequest<T>(
+  method: "GET" | "POST" | "PUT" | "DELETE",
+  path: string,
+  body: unknown,
+  options: ApiRequestOptions = {},
+): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (options.token) headers.Authorization = `Bearer ${options.token}`;
+
   const res = await fetch(`${API_BASE}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
 
   if (!res.ok) {
@@ -27,7 +40,7 @@ async function request<T>(path: string, body: unknown): Promise<T | undefined> {
     throw new ApiError(message, res.status);
   }
 
-  if (res.status === 204 || res.status === 202) return undefined;
+  if (res.status === 204 || res.status === 202) return undefined as T;
   return (await res.json()) as T;
 }
 
@@ -46,12 +59,12 @@ export interface SessionResponse {
 }
 
 export const authApi = {
-  register: (payload: RegisterPayload) => request("/auth/register", payload),
+  register: (payload: RegisterPayload) => apiRequest("POST", "/auth/register", payload),
   login: (email: string, password: string) =>
-    request<SessionResponse>("/auth/login", { email, password }),
-  requestPasswordRecovery: (email: string) => request("/auth/password-recovery", { email }),
+    apiRequest<SessionResponse>("POST", "/auth/login", { email, password }),
+  requestPasswordRecovery: (email: string) => apiRequest("POST", "/auth/password-recovery", { email }),
   resetPassword: (token: string, password: string) =>
-    request("/auth/password-reset", { token, password }),
-  verifyEmail: (token: string) => request("/auth/verify-email", { token }),
-  resendVerificationEmail: (email: string) => request("/auth/verify-email/resend", { email }),
+    apiRequest("POST", "/auth/password-reset", { token, password }),
+  verifyEmail: (token: string) => apiRequest("POST", "/auth/verify-email", { token }),
+  resendVerificationEmail: (email: string) => apiRequest("POST", "/auth/verify-email/resend", { email }),
 };

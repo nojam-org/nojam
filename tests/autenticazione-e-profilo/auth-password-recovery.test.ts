@@ -1,13 +1,11 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from "vitest";
-import mongoose from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { connectTestDb, disconnectTestDb } from "../helpers/mongo.js";
 import request from "supertest";
 import { generateKeyPairSync } from "node:crypto";
 import { createApp } from "../../src/app.js";
 import { User } from "../../src/models/User.js";
 import type { Mailer } from "../../src/utils/mailer.js";
 
-let mongo: MongoMemoryServer;
 
 const account = {
   firstName: "Mario",
@@ -36,14 +34,12 @@ beforeAll(async () => {
   process.env.JWT_PRIVATE_KEY = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
   process.env.JWT_PUBLIC_KEY = publicKey.export({ type: "spki", format: "pem" }).toString();
 
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
+  await connectTestDb();
   await User.syncIndexes();
 });
 
 afterAll(async () => {
-  await mongoose.disconnect();
-  await mongo.stop();
+  await disconnectTestDb();
 });
 
 beforeEach(async () => {
