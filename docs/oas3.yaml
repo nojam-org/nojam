@@ -517,7 +517,7 @@ paths:
       tags: [Luoghi e percorsi salvati]
       operationId: updateSavedItem
       summary: Modifica di un elemento salvato
-      description: Modifica disponibile in qualsiasi momento (AC-US005-02).
+      description: Modifica disponibile in qualsiasi momento (AC-US005-02). Un elemento inesistente o non appartenente all'utente autenticato restituisce 400.
       requestBody:
         required: true
         content:
@@ -539,7 +539,7 @@ paths:
       tags: [Luoghi e percorsi salvati]
       operationId: deleteSavedItem
       summary: Eliminazione di un elemento salvato
-      description: Eliminazione disponibile in qualsiasi momento (AC-US005-02).
+      description: Eliminazione disponibile in qualsiasi momento (AC-US005-02). Un elemento inesistente o non appartenente all'utente autenticato restituisce 400.
       responses:
         '204':
           description: Elemento eliminato.
