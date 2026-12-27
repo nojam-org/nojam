@@ -155,6 +155,32 @@ paths:
           description: Richiesta accettata.
         '400':
           $ref: '#/components/responses/BadRequest'
+  /auth/password-reset:
+    post:
+      tags: [Autenticazione]
+      operationId: resetPassword
+      summary: Impostazione della nuova password
+      description: Completa il recupero della password con il token ricevuto via email (UC-002, estensione 1). Il token ha la stessa scadenza del link di verifica.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token:
+                  type: string
+                password:
+                  type: string
+                  format: password
+                  description: Nuova password, con gli stessi requisiti della registrazione.
+      responses:
+        '204':
+          description: Password aggiornata.
+        '400':
+          $ref: '#/components/responses/BadRequest'
   /auth/federated/{provider}:
     post:
       tags: [Autenticazione]
