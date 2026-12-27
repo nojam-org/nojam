@@ -10,7 +10,7 @@ export interface ReliabilityResult {
 export class ReliabilityEngine {
   public static async calculateReliability(reportId: string): Promise<ReliabilityResult> {
     const report = await Report.findById(reportId);
-    if (!report) {
+    if (!report || !report.location) {
       throw new Error("Segnalazione non trovata per il calcolo dell'affidabilità");
     }
 

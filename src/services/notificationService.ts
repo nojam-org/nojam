@@ -166,10 +166,10 @@ export class NotificationService {
 
     return notifications.map((n) => ({
       id: n._id.toString(),
-      title: n.title,
+      title: n.title || undefined,
       message: n.message,
       priority: n.priority as NotificationPriority,
-      category: n.category,
+      category: n.category || undefined,
       channel: n.channel,
       read: n.read,
       createdAt: n.createdAt ? new Date(n.createdAt).toISOString() : new Date().toISOString(),
@@ -233,10 +233,10 @@ export class NotificationService {
 
     return {
       id: doc._id.toString(),
-      title: doc.title,
+      title: doc.title || undefined,
       message: doc.message,
       priority: doc.priority as NotificationPriority,
-      category: doc.category,
+      category: doc.category || undefined,
       channel: doc.channel,
       read: doc.read,
       createdAt: doc.createdAt.toISOString(),
