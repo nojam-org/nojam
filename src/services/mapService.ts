@@ -41,6 +41,13 @@ export function parseLayers(raw: string | undefined): string[] {
   return layers;
 }
 
+/**
+ * Area di copertura della piattaforma: provincia di Trento.
+ * Approssimata con un riquadro che include l'intero territorio provinciale;
+ * i valori vanno confermati con il team prima della pubblicazione.
+ */
+export const PROVINCE_BOUNDS: Bbox = { minLon: 10.37, minLat: 45.65, maxLon: 11.97, maxLat: 46.6 };
+
 export function parseBbox(raw: string | undefined): Bbox {
   if (!raw) {
     throw new MapError("Il parametro bbox è obbligatorio", 400);
@@ -50,8 +57,16 @@ export function parseBbox(raw: string | undefined): Bbox {
     throw new MapError("bbox deve avere il formato minLon,minLat,maxLon,maxLat", 400);
   }
   const [minLon, minLat, maxLon, maxLat] = parts;
-  if (minLon < -180 || maxLon > 180 || minLat < -90 || maxLat > 90 || minLon > maxLon || minLat > maxLat) {
-    throw new MapError("bbox fuori dai limiti geografici", 400);
+  if (minLon > maxLon || minLat > maxLat) {
+    throw new MapError("bbox non valido: minimi maggiori dei massimi", 400);
+  }
+  const outside =
+    minLon < PROVINCE_BOUNDS.minLon ||
+    maxLon > PROVINCE_BOUNDS.maxLon ||
+    minLat < PROVINCE_BOUNDS.minLat ||
+    maxLat > PROVINCE_BOUNDS.maxLat;
+  if (outside) {
+    throw new MapError("L'area richiesta è fuori dalla provincia di Trento", 400);
   }
   return { minLon, minLat, maxLon, maxLat };
 }

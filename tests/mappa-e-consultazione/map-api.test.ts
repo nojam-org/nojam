@@ -48,10 +48,14 @@ describe("GET /map/features", () => {
     expect(missing.status).toBe(400);
   });
 
-  it("risponde 400 per bbox non conforme", async () => {
-    const res = await request(app).get("/map/features").query({ layers: allLayers, bbox: "11,46" });
+  it("risponde 400 per bbox non conforme o fuori dalla provincia di Trento", async () => {
+    const malformed = await request(app).get("/map/features").query({ layers: allLayers, bbox: "11,46" });
+    const outside = await request(app)
+      .get("/map/features")
+      .query({ layers: allLayers, bbox: "2.0,46.0,2.5,46.1" });
 
-    expect(res.status).toBe(400);
+    expect(malformed.status).toBe(400);
+    expect(outside.status).toBe(400);
   });
 });
 

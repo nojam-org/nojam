@@ -43,11 +43,19 @@ describe("parseBbox", () => {
     expect(parseBbox("11.0,46.0,11.2,46.1")).toEqual(trento);
   });
 
-  it("rifiuta un formato errato o coordinate fuori dai limiti", () => {
+  it("rifiuta un formato errato o minimi maggiori dei massimi", () => {
     expect(() => parseBbox("11,46,11")).toThrow(MapError);
     expect(() => parseBbox("11,46,abc,46.1")).toThrow(MapError);
-    expect(() => parseBbox("200,46,201,46.1")).toThrow(/limiti/);
-    expect(() => parseBbox("11.2,46,11.0,46.1")).toThrow(/limiti/);
+    expect(() => parseBbox("11.2,46,11.0,46.1")).toThrow(/minimi maggiori/);
+  });
+
+  it("rifiuta un'area fuori dalla provincia di Trento", () => {
+    expect(() => parseBbox("2.0,46.0,2.5,46.1")).toThrow(/fuori dalla provincia di Trento/);
+    expect(() => parseBbox("11.0,46.0,12.5,46.1")).toThrow(/fuori dalla provincia di Trento/);
+  });
+
+  it("accetta un'area interna alla provincia", () => {
+    expect(() => parseBbox("10.5,46.0,11.5,46.5")).not.toThrow();
   });
 });
 
