@@ -22,6 +22,12 @@
 - La revoca della geolocalizzazione disattiva soltanto le funzionalità dipendenti e non limita le altre funzioni dell'applicazione.
 - Gli endpoint e i DTO seguono i contratti già definiti in `docs/oas3.yaml`.
 
+## Stato di implementazione
+
+- **Testi legali provvisori (da completare):** i testi di Termini di Servizio, Privacy Policy e del banner cookie sono placeholder. Il team legale deve fornire i testi definitivi; alla loro approvazione va aggiornata la versione in `src/config/documents.ts` (backend) e `frontend/src/utils/documents.ts`, così gli utenti riaccettano i documenti.
+- **Esportazione dei dati (UC-008, estensione):** rimandata fuori dallo Sprint 1 (decisione del team); `POST /me/data-exports` non è implementato.
+- **Elenco delle funzionalità disattivate alla revoca della geolocalizzazione:** centratura della mappa, tracciamento del percorso, alert di prossimità, suggerimenti basati sulla posizione (`frontend/src/composables/useGeolocation.ts`).
+
 ## Domande aperte
 
 - Diciture definitive da mostrare nel banner e nei documenti da accettare.

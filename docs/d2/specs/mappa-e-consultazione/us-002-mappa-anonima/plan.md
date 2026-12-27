@@ -23,6 +23,11 @@
 - Le guardie frontend guidano l'utente al login, mentre il controllo di autorizzazione resta applicato anche dal backend sulle rotte protette.
 - La cache delle tessere è locale al browser e non viene salvata in MongoDB.
 
+- **Ambito territoriale: provincia di Trento.** Le query della mappa sono limitate alla provincia (`PROVINCE_BOUNDS` lato backend, `mapConfig.ts` lato frontend). I limiti sono un riquadro approssimativo che include il territorio provinciale e vanno confermati dal team; una `bbox` fuori dalla provincia restituisce `400`.
+- **Cache delle tessere per numero di voci.** Workbox limita il numero di voci, non i byte: il limite di 50 MB è stimato come 2500 tessere, da verificare con dati reali.
+- **Test E2E non ancora presenti.** I casi `[E2E]` del piano (visualizzazione dei livelli, blocco dell'invio segnalazioni, mappa offline) non sono ancora automatizzati; la verifica è stata manuale con screenshot. Il test di prestazione `[PERF]` è affidato a Lighthouse CI in un job dedicato.
+- **Dipendenze aggiunte:** `maplibre-gl`, `vite-plugin-pwa`, `workbox-*`, `cors`.
+
 ## Domande aperte
 
 - Servizio di tile da utilizzare e relative condizioni d'uso.
