@@ -2,6 +2,7 @@ import { Router } from "express";
 import type { SavedPlaceController } from "../controllers/savedPlaceController.js";
 import type { ConsentController } from "../controllers/consentController.js";
 import type { ReportController } from "../controllers/reportController.js";
+import { NotificationController } from "../controllers/notificationController.js";
 import { UserController } from "../controllers/userController.js";
 import { verifySession } from "../middleware/auth.js";
 
@@ -9,6 +10,7 @@ export function userRoutes(
   savedPlaces: SavedPlaceController,
   consents: ConsentController,
   reports?: ReportController,
+  notifications: NotificationController = new NotificationController(),
 ): Router {
   const router = Router();
 
@@ -28,6 +30,10 @@ export function userRoutes(
   }
 
   router.get("/reputation", UserController.getMyReputation);
+
+  router.get("/notification-settings", notifications.getSettings);
+  router.put("/notification-settings", notifications.updateSettings);
+  router.get("/notifications", notifications.listNotifications);
 
   return router;
 }
