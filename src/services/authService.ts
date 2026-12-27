@@ -2,6 +2,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { User } from "../models/User.js";
 import { hashPassword, isValidPassword } from "../utils/password.js";
 import type { Mailer } from "../utils/mailer.js";
+import { verifyPassword } from "../utils/password.js";
+import { signSessionToken } from "../utils/jwt.js";
 
 export class AuthError extends Error {
   constructor(
@@ -84,6 +86,26 @@ export class AuthService {
     user.emailVerificationTokenHash = undefined;
     user.emailVerificationExpiresAt = undefined;
     await user.save();
+  }
+
+  async login(email: string, password: string): Promise<{ token: string; user: { id: string; email: string; role: string } }> {
+    if (!email?.trim() || !password) {
+      throw new AuthError("Richiesta non conforme", 400);
+    }
+
+    const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+passwordHash");
+
+    if (!user || !user.passwordHash || !(await verifyPassword(user.passwordHash, password))) {
+      throw new AuthError("Credenziali non valide", 401);
+    }
+    if (!user.verified) {
+      throw new AuthError("Account non verificato", 401);
+    }
+
+    return {
+      token: signSessionToken({ sub: user.id, role: user.role }),
+      user: { id: user.id, email: user.email, role: user.role },
+    };
   }
 
   async resendVerificationEmail(email: string): Promise<void> {
