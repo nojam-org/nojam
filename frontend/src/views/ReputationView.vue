@@ -33,7 +33,19 @@
             class="badge-item"
             :class="{ unlocked: b.unlocked, locked: !b.unlocked }"
           >
-            <span class="badge-icon">{{ b.unlocked ? "🏆" : "🔒" }}</span>
+            <span class="badge-icon" aria-hidden="true">
+              <svg v-if="b.unlocked" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                <path d="M4 22h16"/>
+                <path d="M10 14.66V17c0 .55-.45 1-1 1H7.5c-.55 0-1 .45-1 1v1c0 .55.45 1 1 1h9c.55 0 1-.45 1-1v-1c0-.55-.45-1-1-1H15c-.55 0-1-.45-1-1v-2.34"/>
+                <path d="M18 4H6v5.5a6 6 0 0 0 12 0V4Z"/>
+              </svg>
+              <svg v-else viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
             <span class="badge-name">{{ b.name }}</span>
             <span class="badge-status">{{ b.unlocked ? "Sbloccato" : "Da sbloccare" }}</span>
           </div>
@@ -83,11 +95,11 @@ const myReports = ref<Report[]>([]);
 
 function formatType(type: string): string {
   const map: Record<string, string> = {
-    accident: "💥 Incidente",
-    slowdown: "🚗 Rallentamento",
-    obstacle: "🚧 Ostacolo",
-    adverseWeather: "🌧️ Meteo avverso",
-    snowplow: "🚜 Spazzaneve",
+    accident: "Incidente",
+    slowdown: "Rallentamento",
+    obstacle: "Ostacolo",
+    adverseWeather: "Meteo avverso",
+    snowplow: "Spazzaneve",
   };
   return map[type] ?? type;
 }
@@ -232,8 +244,11 @@ onMounted(async () => {
 }
 
 .badge-icon {
-  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 6px;
+  color: currentColor;
 }
 
 .badge-name {

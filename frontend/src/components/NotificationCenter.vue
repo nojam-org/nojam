@@ -20,7 +20,22 @@
       >
         <div class="nc-item-head">
           <span class="nc-priority-badge" :class="'priority-' + (n.priority || 'medium')">
-            {{ formatPriority(n.priority) }}
+            <svg v-if="n.priority === 'emergency'" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <svg v-else-if="n.priority === 'high'" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <svg v-else-if="n.priority === 'medium' || !n.priority" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span>{{ formatPriority(n.priority) }}</span>
           </span>
           <span class="nc-date">{{ formatDate(n.createdAt) }}</span>
         </div>
@@ -47,11 +62,11 @@ const error = ref<string | null>(null);
 function formatPriority(priority?: string): string {
   switch (priority) {
     case "emergency":
-      return "🚨 Emergenza";
+      return "Emergenza";
     case "high":
-      return "⚠️ Alta";
+      return "Alta";
     case "medium":
-      return "ℹ️ Informativa";
+      return "Informativa";
     case "low":
       return "Bassa";
     default:
@@ -151,6 +166,9 @@ onMounted(async () => {
 }
 
 .nc-priority-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 0.75rem;
   padding: 2px 6px;
   border-radius: 4px;
