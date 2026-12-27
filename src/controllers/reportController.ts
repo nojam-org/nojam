@@ -53,6 +53,38 @@ export class ReportController {
     }
   };
 
+  confirmReport = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const userId = req.session?.sub;
+      if (!userId) {
+        res.status(401).json({ message: "Autenticazione richiesta" });
+        return;
+      }
+
+      const { reportId } = req.params;
+      const report = await this.service.confirmReport(userId, reportId);
+      res.status(200).json(report);
+    } catch (err) {
+      handleError(err, res, next);
+    }
+  };
+
+  refuteReport = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const userId = req.session?.sub;
+      if (!userId) {
+        res.status(401).json({ message: "Autenticazione richiesta" });
+        return;
+      }
+
+      const { reportId } = req.params;
+      const report = await this.service.refuteReport(userId, reportId);
+      res.status(200).json(report);
+    } catch (err) {
+      handleError(err, res, next);
+    }
+  };
+
   streamReports = (req: Request, res: Response): void => {
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");

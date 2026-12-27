@@ -19,6 +19,8 @@ const userSchema = new Schema(
     emailVerificationExpiresAt: { type: Date, required: false, select: false },
     passwordResetTokenHash: { type: String, required: false, select: false },
     passwordResetExpiresAt: { type: Date, required: false, select: false },
+    reputationScore: { type: Number, default: 100, required: true },
+    badges: [{ name: { type: String, required: true }, unlockedAt: { type: Date, default: Date.now } }],
   },
   { timestamps: true },
 );

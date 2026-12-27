@@ -8,6 +8,8 @@ export function reportRoutes(controller: ReportController): Router {
   router.post("/", verifySession, controller.createReport);
   router.get("/stream", controller.streamReports);
   router.get("/:reportId", controller.getReport);
+  router.post("/:reportId/confirmations", verifySession, controller.confirmReport);
+  router.post("/:reportId/refutations", verifySession, controller.refuteReport);
 
   return router;
 }

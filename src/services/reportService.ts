@@ -165,4 +165,92 @@ export class ReportService {
 
     return reports.map(toReportDTO);
   }
+
+  public static async confirmReport(userId: string, reportId: string): Promise<ReportDTO> {
+    if (!Types.ObjectId.isValid(reportId)) {
+      throw new ReportError("Identificatore segnalazione non valido", 400);
+    }
+
+    const report = await Report.findById(reportId);
+    if (!report) {
+      throw new ReportError("Segnalazione non trovata", 404);
+    }
+
+    if (report.userId.toString() === userId) {
+      throw new ReportError("Non puoi confermare la tua stessa segnalazione", 400);
+    }
+
+    const userObjId = new Types.ObjectId(userId);
+    const alreadyConfirmed = report.confirmedBy?.some((id) => id.equals(userObjId));
+
+    if (!alreadyConfirmed) {
+      report.confirmedBy.push(userObjId);
+      report.confirmationsCount = (report.confirmationsCount ?? 0) + 1;
+    }
+
+    // Prolunga la validità di 1 ora
+    report.expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+    await report.save();
+
+    // Ricalcolo affidabilità
+    const { ReliabilityEngine } = await import("./reliabilityEngine.js");
+    const { ReputationService } = await import("./reputationService.js");
+
+    const reliabilityResult = await ReliabilityEngine.calculateReliability(reportId);
+    const oldStatus = report.status;
+    report.reliabilityIndex = reliabilityResult.reliabilityIndex;
+    report.status = reliabilityResult.status;
+
+    if (report.status === "confirmed" && oldStatus !== "confirmed") {
+      await ReputationService.applyConfirmationReward(report.userId.toString(), reportId);
+      report.reputationChange = 10;
+    }
+
+    await report.save();
+
+    const dto = toReportDTO(report);
+    realtimeService.emitReportUpdate(dto);
+
+    return dto;
+  }
+
+  public static async refuteReport(userId: string, reportId: string): Promise<ReportDTO> {
+    if (!Types.ObjectId.isValid(reportId)) {
+      throw new ReportError("Identificatore segnalazione non valido", 400);
+    }
+
+    const report = await Report.findById(reportId);
+    if (!report) {
+      throw new ReportError("Segnalazione non trovata", 404);
+    }
+
+    const userObjId = new Types.ObjectId(userId);
+    const alreadyRefuted = report.refutedBy?.some((id) => id.equals(userObjId));
+
+    if (!alreadyRefuted) {
+      report.refutedBy.push(userObjId);
+    }
+
+    await report.save();
+
+    const { ReliabilityEngine } = await import("./reliabilityEngine.js");
+    const { ReputationService } = await import("./reputationService.js");
+
+    const reliabilityResult = await ReliabilityEngine.calculateReliability(reportId);
+    const oldStatus = report.status;
+    report.reliabilityIndex = reliabilityResult.reliabilityIndex;
+    report.status = reliabilityResult.status;
+
+    if (report.status === "refuted" && oldStatus !== "refuted") {
+      await ReputationService.applyRefutationPenalty(report.userId.toString(), reportId);
+      report.reputationChange = -20;
+    }
+
+    await report.save();
+
+    const dto = toReportDTO(report);
+    realtimeService.emitReportUpdate(dto);
+
+    return dto;
+  }
 }

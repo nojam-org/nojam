@@ -2,6 +2,7 @@ import { Router } from "express";
 import type { SavedPlaceController } from "../controllers/savedPlaceController.js";
 import type { ConsentController } from "../controllers/consentController.js";
 import type { ReportController } from "../controllers/reportController.js";
+import { UserController } from "../controllers/userController.js";
 import { verifySession } from "../middleware/auth.js";
 
 export function userRoutes(
@@ -25,6 +26,8 @@ export function userRoutes(
   if (reports) {
     router.get("/reports", reports.listMyReports);
   }
+
+  router.get("/reputation", UserController.getMyReputation);
 
   return router;
 }
