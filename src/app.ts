@@ -12,6 +12,8 @@ import { SavedPlaceService } from "./services/savedPlaceService.js";
 import { SavedPlaceController } from "./controllers/savedPlaceController.js";
 import { ConsentService } from "./services/consentService.js";
 import { ConsentController } from "./controllers/consentController.js";
+import { ReportController } from "./controllers/reportController.js";
+import { reportRoutes } from "./routes/reports.js";
 import { createMailer, type Mailer } from "./utils/mailer.js";
 
 export interface AppDependencies {
@@ -40,10 +42,12 @@ export function createApp(deps: AppDependencies = {}) {
   const mapController = new MapController(new MapService());
   const savedPlaceController = new SavedPlaceController(new SavedPlaceService());
   const consentController = new ConsentController(consentService);
+  const reportController = new ReportController();
 
   app.use("/auth", authRoutes(authController));
   app.use("/map", mapRoutes(mapController));
-  app.use("/me", userRoutes(savedPlaceController, consentController));
+  app.use("/reports", reportRoutes(reportController));
+  app.use("/me", userRoutes(savedPlaceController, consentController, reportController));
 
   return app;
 }
