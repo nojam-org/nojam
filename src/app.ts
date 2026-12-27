@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import { MapService } from "./services/mapService.js";
 import { MapController } from "./controllers/mapController.js";
 import { mapRoutes } from "./routes/events.js";
@@ -16,6 +17,10 @@ export interface AppDependencies {
 export function createApp(deps: AppDependencies = {}) {
   const app = express();
 
+  const allowedOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:5173,http://localhost:5174")
+    .split(",")
+    .map((o) => o.trim());
+  app.use(cors({ origin: allowedOrigins }));
   app.use(express.json());
 
   app.get("/health", (_req, res) => {
