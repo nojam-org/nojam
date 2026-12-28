@@ -1,0 +1,50 @@
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: nojam-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: nojam-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - MONGODB_URI=mongodb://mongo:27017/nojam
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173
+      - JWT_EXPIRES_IN=7d
+      - JWT_PRIVATE_KEY=-----BEGIN PRIVATE KEY-----\nMIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQDbtxG+sXfqwWPu\nq3TrVgAaJ7676noIVnIKc/bdEGuhW1jk4/4xUheMrvO1B7wmEK9Axm0RBPlVl7m1\nQMqaeHzbpl+lh0ZzIBPRioO53J0TB9Q9xFdznTyAs46fw1X5djE8ILSD/W2bPrbw\nDh3lBvH4myh4TMlHiw9U47ywATAE93/mLjeWyd9AMoPQeFBU822OfP5Z+L8/eFK0\nWYLMxQiePS01l9ceDoKCoxNopZ2ok1V79RzbTmPI6xluFUU4z/Te8uS9MQHpZ/n/\nlbpxNsNwh5TgBIGpnV3L2Nsi6Lt0uy3lcokNfZkePQOyd3Je9duGCoOO9hpRua8P\n1KKJEeB1AgMBAAECggEAPUcTleGdFkYVfu0m0LPNl33aPkKpAkZJzAyHnyQDQJ9f\nbYcAz/SbSMtKgQTFPsCMgD5XENYYS/zi+GA3oVlVSVVfe6T8ywL5RAmjr2SOEk6u\nrQNjeIUz6Jkrf/dUtRx3otNkRSObPB8DmnP1dni3Z6SuZs7TnDZ2cjCJ4XSTVe7E\nwueR5IQTdhAlBNFPcAwXI+Bf6ia9RXPnUX9Ma2QlZ8bqdflioa98vhinNKqZAGW3\nYvAIMaUz1rKatAQNGC1I4EAoNaeOfWVPzz6A71/XdaYOivOGR02pK1Tjg+b5h40U\nc0DaSxLqgQl1zLkazQ4B7wciZ6SUWiAX+CKTjhNeiQKBgQD2mKECD1OWJepfm5RH\nF9otJ/sfpgoHELcj0NrcFe1TusAo1Kp89okivEZPsQuHQya2kR/kyNl6sieP7Mac\nRdJpBcZESWYJMb30UcHfaOQeWrM+GCIeawqeVYKGJ0Acebbj7Sd7BgpccHX23cVP\naY+H+yHPTYmFjf7TfdnoGnjZrwKBgQDkGAQxL6U70reV1kpNvI8b0URjDSQXDlQY\nJsU9/xPAte/HN2NF/7bryKPIxNOEMEacnHbGfRsq+V+LF9ULjC6GMksgDH0RlB6z\n2UT+KTnQkRaVkbViKxsaUZW9Jd2ZbUS3Usf3Qat2cJmoxSL5jg2D2TcPpbFSeo6K\nqz0JXDWFGwKBgQDHoVIe98dkMzekxK9qSl3+1nIO8f0GMTsBzK+RIlMpyHKN23RV\ni8QDEcYd96bsjqlFfQED1rFxCc7LThSPKFspWFpkp8LpyJINuy4nLaQXCrg2mZTt\naRyEh5cOAbJ+Gu67YB7pEj/LC+QDwQ9dtYhTvjNlvlCJhSV5k1WX9+5D0wKBgQCw\ntoKY8MbdADXHWkwaydk9vfVzn/yz+B/izjbF/1b4WHw6JYk99A1twvZRV1xf717l\nerrysH5Z3vXMt1wRJDvvMAvP+pzy/4SB5fRzzNDD64RJwKd8NNU8oLSX5Dw439T7\nCqFtyGzkx/vkK0cbfJiv65ui/cXRlq3UdTJGjC/SvQKBgQC+kSR7Qs88ieT6GQGj\nJFXIDGjoX0BTgEzOiuyVpNiBh8ZIzM81gOUxIThsQehTF/ioAeE6KSJ1FBUDluiA\niyg1t7gUyJU4HLxiMC4Shlm7XKwDZxHj5hGMrhyBv+hIbl/yCELC+nxXtCi7/kNE\nSMSURNhdbk55JklzbG+D2RFj/Q==\n-----END PRIVATE KEY-----
+      - JWT_PUBLIC_KEY=-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA27cRvrF36sFj7qt061YA\nGie+u+p6CFZyCnP23RBroVtY5OP+MVIXjK7ztQe8JhCvQMZtEQT5VZe5tUDKmnh8\n26ZfpYdGcyAT0YqDudydEwfUPcRXc508gLOOn8NV+XYxPCC0g/1tmz628A4d5Qbx\n+JsoeEzJR4sPVOO8sAEwBPd/5i43lsnfQDKD0HhQVPNtjnz+Wfi/P3hStFmCzMUI\nnj0tNZfXHg6CgqMTaKWdqJNVe/Uc205jyOsZbhVFOM/03vLkvTEB6Wf5/5W6cTbD\ncIeU4ASBqZ1dy9jbIui7dLst5XKJDX2ZHj0DsndyXvXbhgqDjvYaUbmvD9SiiRHg\ndQIDAQAB\n-----END PUBLIC KEY-----
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: nojam-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3000
+    depends_on:
+      - backend
+
+volumes:
+  mongodb_data:
