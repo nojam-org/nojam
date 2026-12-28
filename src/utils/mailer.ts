@@ -18,9 +18,32 @@ function createTransport() {
 }
 
 export function createMailer(): Mailer {
-  const transport = createTransport();
-  const from = process.env.SMTP_FROM;
+  const from = process.env.SMTP_FROM ?? "no-reply@nojam.it";
   const baseUrl = process.env.APP_BASE_URL ?? "http://localhost:5173";
+
+  // Se SMTP_HOST non è configurato, usa il fallback di logging su console per l'ambiente di sviluppo
+  if (!process.env.SMTP_HOST) {
+    return {
+      async sendVerificationEmail(email, token) {
+        const link = `${baseUrl}/verify-email?token=${token}`;
+        console.log(`\n========================================`);
+        console.log(`[MAILER SIMULATO] Email di verifica per: ${email}`);
+        console.log(`Link di verifica: ${link}`);
+        console.log(`Token: ${token}`);
+        console.log(`========================================\n`);
+      },
+      async sendPasswordRecoveryEmail(email, token) {
+        const link = `${baseUrl}/reset-password?token=${token}`;
+        console.log(`\n========================================`);
+        console.log(`[MAILER SIMULATO] Email recupero password per: ${email}`);
+        console.log(`Link di recupero: ${link}`);
+        console.log(`Token: ${token}`);
+        console.log(`========================================\n`);
+      },
+    };
+  }
+
+  const transport = createTransport();
 
   return {
     async sendVerificationEmail(email, token) {
