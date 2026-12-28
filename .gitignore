@@ -5,12 +5,12 @@ hidden_*
 *.tex
 build/
 
-# Dipendenze e output di build
 node_modules/
 dist/
 coverage/
 
-# Segreti e configurazione locale (solo .env.example è versionato)
 .env
 .env.*
 !.env.example
+
+.docker/
