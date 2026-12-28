@@ -9,6 +9,7 @@ import PrivacySettingsView from "../views/PrivacySettingsView.vue";
 import ReportView from "../views/ReportView.vue";
 import ReputationView from "../views/ReputationView.vue";
 import NotificationSettingsView from "../views/NotificationSettingsView.vue";
+import VerifyEmailView from "../views/VerifyEmailView.vue";
 import { requireAuth } from "./guards";
 
 export const router = createRouter({
@@ -18,6 +19,7 @@ export const router = createRouter({
     { path: "/map", name: "map", component: MapView },
     { path: "/login", name: "login", component: LoginView },
     { path: "/register", name: "register", component: RegistrationView },
+    { path: "/verify-email", name: "verify-email", component: VerifyEmailView },
     { path: "/password-recovery", name: "password-recovery", component: PasswordRecoveryView },
     { path: "/saved", name: "saved", component: SavedPlacesView, meta: { requiresAuth: true } },
     { path: "/privacy", name: "privacy", component: PrivacySettingsView },

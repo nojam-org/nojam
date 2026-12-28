@@ -1,8 +1,13 @@
 <template>
   <div class="notification-center">
     <div class="nc-header">
-      <h3>Centro Notifiche</h3>
-      <button type="button" @click="$emit('close')" class="nc-close">&times;</button>
+      <div style="font-weight: 800; font-size: 16px">Centro Notifiche</div>
+      <button type="button" @click="$emit('close')" class="nc-close" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
     </div>
 
     <div v-if="loading" class="nc-status">Caricamento notifiche...</div>
@@ -19,7 +24,7 @@
         :class="{ unread: !n.read, emergency: n.priority === 'emergency' || n.priority === 'high' }"
       >
         <div class="nc-item-head">
-          <span class="nc-priority-badge" :class="'priority-' + (n.priority || 'medium')">
+          <span class="status" :class="n.priority === 'emergency' ? 'bad' : n.priority === 'high' ? 'wait' : 'info'">
             <svg v-if="n.priority === 'emergency'" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/>
               <line x1="12" y1="8" x2="12" y2="12"/>
@@ -39,8 +44,8 @@
           </span>
           <span class="nc-date">{{ formatDate(n.createdAt) }}</span>
         </div>
-        <h4 v-if="n.title" class="nc-title">{{ n.title }}</h4>
-        <p class="nc-message">{{ n.message }}</p>
+        <div v-if="n.title" class="nc-title">{{ n.title }}</div>
+        <div class="nc-message">{{ n.message }}</div>
       </li>
     </ul>
   </div>
@@ -104,58 +109,64 @@ onMounted(async () => {
 
 <style scoped>
 .notification-center {
-  background: #fff;
-  border-radius: 8px;
+  background: var(--card);
+  border-radius: 2px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-  max-width: 400px;
+  max-width: 360px;
   width: 100%;
   max-height: 500px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #ddd;
+  border: 1px solid var(--line);
 }
 
 .nc-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
+  padding: 14px 16px;
   background: #f8f9fa;
-  border-bottom: 1px solid #eee;
-}
-
-.nc-header h3 {
-  margin: 0;
-  font-size: 1.1rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .nc-close {
   background: none;
   border: none;
-  font-size: 1.5rem;
+  font-size: 16px;
+  color: var(--muted);
   cursor: pointer;
-  color: #666;
+  padding: 0;
+}
+
+.nc-status,
+.nc-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.nc-alert {
+  padding: 14px;
+  color: var(--red);
+  font-size: 13px;
 }
 
 .nc-list {
   list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0;
   overflow-y: auto;
 }
 
 .nc-item {
   padding: 12px 16px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--line);
 }
 
-.nc-item.unread {
-  background: #f4f8ff;
-}
-
-.nc-item.emergency {
-  border-left: 4px solid #cc0000;
+.nc-item:last-child {
+  border-bottom: none;
 }
 
 .nc-item-head {
@@ -165,53 +176,21 @@ onMounted(async () => {
   margin-bottom: 4px;
 }
 
-.nc-priority-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.75rem;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-weight: bold;
-}
-
-.priority-emergency {
-  background: #ffcccc;
-  color: #990000;
-}
-
-.priority-high {
-  background: #ffe6b3;
-  color: #8a6600;
-}
-
-.priority-medium {
-  background: #e6f0ff;
-  color: #004c99;
-}
-
 .nc-date {
-  font-size: 0.75rem;
-  color: #888;
+  font-size: 11px;
+  color: var(--muted);
 }
 
 .nc-title {
-  margin: 4px 0 2px;
-  font-size: 0.95rem;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+  margin-bottom: 2px;
 }
 
 .nc-message {
-  margin: 0;
-  font-size: 0.88rem;
-  color: #444;
-}
-
-.nc-empty,
-.nc-status,
-.nc-alert {
-  padding: 20px;
-  text-align: center;
-  font-size: 0.9rem;
-  color: #666;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
 }
 </style>

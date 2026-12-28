@@ -1,109 +1,164 @@
 <template>
-  <div class="report-container">
-    <header class="report-header">
-      <router-link to="/map" class="back-link">&larr; Torna alla mappa</router-link>
-      <h1>Invia Segnalazione in Tempo Reale</h1>
-    </header>
+  <div class="screen report-screen">
+    <!-- Passo 1: tipo di evento -->
+    <template v-if="step === 1">
+      <div class="appbar">
+        <router-link to="/map" class="back" aria-label="Annulla">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </router-link>
+        <span>Segnala un evento</span>
+        <span class="spacer"></span>
+        <span class="step-num">1 di 2</span>
+      </div>
 
-    <div v-if="successMessage" class="alert alert-success">
-      <p>{{ successMessage }}</p>
-      <router-link to="/map" class="btn btn-primary">Vai alla mappa</router-link>
-    </div>
+      <div class="map-preview">
+        <div class="map-placeholder">
+          <div class="pin me" style="left: 50%; top: 50%"></div>
+        </div>
+      </div>
 
-    <div v-if="duplicateWarning" class="alert alert-warning">
-      <p>{{ duplicateWarning }}</p>
-    </div>
+      <div class="step-content">
+        <div class="step-title">Cosa sta succedendo?</div>
+        <div class="step-subtitle">Tocca il tipo di evento. Ti localizziamo automaticamente.</div>
 
-    <div v-if="errorMessage" class="alert alert-error">
-      <p>{{ errorMessage }}</p>
-    </div>
-
-    <form v-if="!successMessage" @submit.prevent="submitReport" class="report-form">
-      <fieldset class="form-section">
-        <legend class="section-title">1. Seleziona la categoria (obbligatorio)</legend>
         <ReportCategorySelector v-model="selectedType" />
-      </fieldset>
+      </div>
 
-      <fieldset class="form-section">
-        <legend class="section-title">2. Posizione rilevata</legend>
-        <div class="location-status">
-          <p v-if="locating">Rilevamento posizione GPS in corso...</p>
-          <p v-else-if="locError" class="loc-warning">{{ locError }}</p>
-          <p v-else class="loc-ok">Posizione rilevata automaticamente.</p>
+      <div class="bottom-action">
+        <button
+          type="button"
+          class="btn btn-primary"
+          :disabled="!selectedType"
+          @click="step = 2"
+        >
+          Avanti
+        </button>
+      </div>
+    </template>
+
+    <!-- Passo 2: conferma posizione -->
+    <template v-else-if="step === 2">
+      <div class="map-full">
+        <div class="map-placeholder">
+          <div class="crosshair"></div>
+          <div class="pin" style="left: 50%; top: 50%"></div>
+        </div>
+      </div>
+
+      <div class="appbar overlay-bar">
+        <button type="button" class="back" @click="step = 1" aria-label="Indietro">←</button>
+        <span>Trascina per affinare la posizione</span>
+      </div>
+
+      <div class="sheet">
+        <div class="grabber"></div>
+        <div class="category-header">
+          <div class="category-title">{{ categoryLabel }}</div>
+          <div class="category-sub">Trento · Lat: {{ location.lat }}, Lon: {{ location.lon }}</div>
         </div>
 
-        <div class="coords-inputs">
-          <label>
-            Latitudine:
-            <input
-              type="number"
-              step="0.0001"
-              v-model.number="location.lat"
-              required
-              class="form-control"
-            />
-          </label>
-          <label>
-            Longitudine:
-            <input
-              type="number"
-              step="0.0001"
-              v-model.number="location.lon"
-              required
-              class="form-control"
-            />
-          </label>
-          <button type="button" @click="detectLocation" class="btn btn-secondary btn-sm">
-            Rileva GPS
-          </button>
+        <div class="row" style="padding: 12px 0; margin-top: 6px">
+          <div class="grow">
+            <div class="title" style="font-size: 14px">Posizione rilevata</div>
+            <div class="sub">Precisione ±8 m · modificabile inserendo coordinate</div>
+          </div>
+          <span class="status ok">GPS</span>
         </div>
-      </fieldset>
 
-      <fieldset class="form-section">
-        <legend class="section-title">3. Dettagli facoltativi</legend>
-        <label for="report-comment">Commento:</label>
-        <textarea
-          id="report-comment"
-          v-model="comment"
-          placeholder="Aggiungi una descrizione utile..."
-          rows="2"
-          class="form-control"
-        ></textarea>
-      </fieldset>
+        <div v-if="errorMessage" class="hint error" style="margin-bottom: 8px">
+          {{ errorMessage }}
+        </div>
 
-      <button
-        type="submit"
-        :disabled="submitting || !selectedType"
-        class="btn btn-primary btn-block submit-btn"
-      >
-        {{ submitting ? "Invio in corso..." : "Invia Segnalazione (3 tocchi)" }}
-      </button>
-    </form>
+        <button
+          type="button"
+          class="btn btn-primary"
+          :disabled="submitting"
+          @click="submitReport"
+        >
+          {{ submitting ? "Invio in corso..." : "Invia segnalazione" }}
+        </button>
+        <div class="touches-hint">Passo 2 di 2 · totale 3 tocchi</div>
+      </div>
+    </template>
+
+    <!-- Passo 3: Esito -->
+    <template v-else-if="step === 3">
+      <div class="map-full">
+        <div class="map-placeholder">
+          <div class="pin warn" style="left: 50%; top: 50%"></div>
+          <div class="pin me" style="left: 60%; top: 40%"></div>
+        </div>
+      </div>
+
+      <div class="card result-card">
+        <div class="result-header">
+          <div class="check-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="result-title">Segnalazione inviata</div>
+        </div>
+        <div class="result-desc">
+          Visibile agli altri utenti in stato <b>provvisorio</b>. Diventerà confermata quando altre segnalazioni concordanti o i dati ufficiali la validano.
+        </div>
+        <div v-if="duplicateWarning" class="duplicate-desc">
+          {{ duplicateWarning }}
+        </div>
+        <div class="result-tags">
+          <span class="status wait">In validazione</span>
+          <span class="status info">Rif. {{ reportRef }}</span>
+        </div>
+      </div>
+
+      <div class="sheet">
+        <div class="grabber"></div>
+        <router-link to="/map" class="btn btn-secondary">Torna alla mappa</router-link>
+        <router-link to="/reputation" class="btn btn-secondary" style="margin-top: 10px">
+          Vedi le mie segnalazioni
+        </router-link>
+      </div>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import ReportCategorySelector from "../components/ReportCategorySelector.vue";
 import { reportApi, type ReportType, type GeoPoint } from "../utils/reportApi";
 import { enqueueReport } from "../utils/reportQueue";
 import { loadSession } from "../utils/session";
 import { ApiError } from "../utils/api";
 
+const step = ref<1 | 2 | 3>(1);
 const selectedType = ref<ReportType | undefined>(undefined);
-const location = ref<GeoPoint>({ lat: 46.0679, lon: 11.1211 }); // Trento default
+const location = ref<GeoPoint>({ lat: 46.0679, lon: 11.1211 }); // Trento centro
 const comment = ref("");
 const locating = ref(false);
 const locError = ref<string | null>(null);
 
 const submitting = ref(false);
-const successMessage = ref<string | null>(null);
 const duplicateWarning = ref<string | null>(null);
 const errorMessage = ref<string | null>(null);
+const reportRef = ref("#SEG-2026-0481");
+
+const categoryLabel = computed(() => {
+  const map: Record<ReportType, string> = {
+    slowdown: "Rallentamento",
+    accident: "Incidente",
+    obstacle: "Ostacolo",
+    adverseWeather: "Meteo avverso",
+    snowplow: "Spazzaneve in transito",
+  };
+  return selectedType.value ? map[selectedType.value] : "";
+});
 
 function detectLocation() {
   if (!navigator.geolocation) {
-    locError.value = "Geolocalizzazione non supportata dal dispositivo";
+    locError.value = "Geolocalizzazione non supportata";
     return;
   }
   locating.value = true;
@@ -117,7 +172,7 @@ function detectLocation() {
       locating.value = false;
     },
     (err) => {
-      locError.value = `Impossibile rilevare la posizione: ${err.message}. Puoi inserire o modificare i valori manualmente.`;
+      locError.value = `Impossibile rilevare la posizione: ${err.message}`;
       locating.value = false;
     },
     { enableHighAccuracy: true, timeout: 6000 },
@@ -151,12 +206,11 @@ async function submitReport() {
     return;
   }
 
-  // Check if offline
   if (!navigator.onLine) {
     try {
       await enqueueReport(payload);
-      successMessage.value =
-        "Sei offline: la segnalazione è stata salvata in locale e verrà trasmessa non appena tornerà la connessione.";
+      reportRef.value = `#OFFLINE-${Date.now().toString().slice(-4)}`;
+      step.value = 3;
     } catch {
       errorMessage.value = "Errore durante il salvataggio locale della segnalazione.";
     } finally {
@@ -171,7 +225,8 @@ async function submitReport() {
       duplicateWarning.value =
         "È stata rilevata una segnalazione simile nella stessa zona. La tua segnalazione è stata registrata come conferma correlata.";
     }
-    successMessage.value = "Segnalazione inviata con successo! Visibile sulla mappa in tempo reale.";
+    reportRef.value = `#SEG-2026-${res.id.slice(-4).toUpperCase()}`;
+    step.value = 3;
   } catch (err) {
     if (err instanceof ApiError) {
       errorMessage.value = err.message;
@@ -185,122 +240,156 @@ async function submitReport() {
 </script>
 
 <style scoped>
-.report-container {
-  max-width: 600px;
+.step-num {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.map-preview {
+  position: relative;
+  height: 250px;
+  background: #f0f3f6;
+  overflow: hidden;
+}
+
+.map-placeholder {
+  position: absolute;
+  inset: 0;
+  background-color: #f2f5f8;
+  background-image:
+    linear-gradient(#e3e8ee 1px, transparent 1px),
+    linear-gradient(90deg, #e3e8ee 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.map-full {
+  position: absolute;
+  inset: 0;
+  bottom: 0;
+}
+
+.step-content {
+  padding: 16px 16px 0;
+  flex: 1;
+}
+
+.step-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.step-subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.bottom-action {
+  padding: 16px;
+  margin-top: auto;
+  margin-bottom: 24px;
+}
+
+.overlay-bar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  height: 48px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  padding: 0 14px;
+  font-size: 15px;
+  z-index: 4;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 2px;
+  border: 1px solid var(--primary);
+  pointer-events: none;
+}
+
+.category-header {
+  display: flex;
+  flex-direction: column;
+}
+
+.category-title {
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.category-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.touches-hint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.result-card {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 40px;
+  max-width: 500px;
   margin: 0 auto;
   padding: 16px;
-  font-family: sans-serif;
+  z-index: 4;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
-.report-header {
-  margin-bottom: 20px;
-}
-
-.back-link {
-  color: #0066cc;
-  text-decoration: none;
-  font-size: 0.95rem;
-}
-
-.section-title {
-  font-weight: 600;
-  font-size: 1.05rem;
-  margin-bottom: 8px;
-}
-
-.form-section {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 14px;
-  margin-bottom: 16px;
-  background: #fff;
-}
-
-.coords-inputs {
+.result-header {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+
+.check-icon {
+  width: 24px;
+  color: var(--green);
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.result-title {
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.result-desc {
+  font-size: 13px;
+  color: var(--muted);
   margin-top: 8px;
+  line-height: 1.45;
 }
 
-.form-control {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  box-sizing: border-box;
-}
-
-.location-status {
-  font-size: 0.9rem;
-  margin-bottom: 6px;
-}
-
-.loc-warning {
-  color: #b35900;
-}
-
-.loc-ok {
-  color: #1a7a1a;
-}
-
-.btn {
-  padding: 8px 16px;
-  border-radius: 6px;
+.duplicate-desc {
+  font-size: 12px;
+  color: var(--orange);
+  margin-top: 8px;
   font-weight: 600;
-  cursor: pointer;
-  border: none;
-  text-decoration: none;
-  display: inline-block;
-  text-align: center;
 }
 
-.btn-primary {
-  background: #0066cc;
-  color: white;
-}
-
-.btn-secondary {
-  background: #e6e6e6;
-  color: #333;
-}
-
-.btn-sm {
-  padding: 6px 12px;
-  font-size: 0.85rem;
-}
-
-.btn-block {
-  width: 100%;
-}
-
-.submit-btn {
-  padding: 14px;
-  font-size: 1.1rem;
-}
-
-.alert {
-  padding: 12px 16px;
-  border-radius: 6px;
-  margin-bottom: 16px;
-}
-
-.alert-success {
-  background: #e6f7e6;
-  color: #1a661a;
-  border: 1px solid #b3e6b3;
-}
-
-.alert-warning {
-  background: #fff8e6;
-  color: #8a6600;
-  border: 1px solid #ffe699;
-}
-
-.alert-error {
-  background: #ffe6e6;
-  color: #cc0000;
-  border: 1px solid #ffb3b3;
+.result-tags {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
 }
 </style>
