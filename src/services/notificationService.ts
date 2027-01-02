@@ -46,6 +46,22 @@ export interface NotificationDTO {
   createdAt: string;
 }
 
+/**
+ * Fuso orario di riferimento per le fasce di silenzio. Le fasce sono espresse
+ * dall'utente in ora locale, quindi non vanno valutate con l'ora del processo,
+ * che in produzione gira in UTC. Configurabile per l'estensione ad altri comuni.
+ */
+export const NOTIFICATIONS_TIMEZONE = process.env.NOTIFICATIONS_TIMEZONE ?? "Europe/Rome";
+
+export function formatTimeInTimezone(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("it-IT", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date);
+}
+
 export function isTimeInQuietHours(timeStr: string, quietHours: QuietHourDTO[]): boolean {
   for (const q of quietHours) {
     if (!q.from || !q.to) continue;
@@ -187,6 +203,10 @@ export class NotificationService {
       now?: Date;
     },
   ): Promise<NotificationDTO> {
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new NotificationError("Identificatore utente non valido", 400);
+    }
+
     const priority = payload.priority ?? "medium";
     const isUrgent = priority === "high" || priority === "emergency";
     const now = payload.now ?? new Date();
@@ -206,8 +226,14 @@ export class NotificationService {
         deliverExternally = false;
       }
 
-      const currentHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const currentHHMM = formatTimeInTimezone(now, NOTIFICATIONS_TIMEZONE);
       if (settings.quietHours && isTimeInQuietHours(currentHHMM, settings.quietHours)) {
+        deliverExternally = false;
+      }
+
+      // Categoria disattivata dall'utente: l'avviso resta consultabile in-app
+      // (AC-US011-04) ma non viene recapitato sui canali esterni (AC-US011-01)
+      if (payload.category && settings.categories && !settings.categories.includes(payload.category)) {
         deliverExternally = false;
       }
     }

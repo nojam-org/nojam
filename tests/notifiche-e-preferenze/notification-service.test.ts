@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import { connectTestDb, disconnectTestDb } from "../helpers/mongo.js";
-import { NotificationService } from "../../src/services/notificationService.js";
+import {
+  NotificationService,
+  NotificationError,
+  formatTimeInTimezone,
+} from "../../src/services/notificationService.js";
 import { User } from "../../src/models/User.js";
 import { Notification } from "../../src/models/Notification.js";
 import { NotificationPreference } from "../../src/models/NotificationPreference.js";
@@ -91,5 +95,37 @@ describe("NotificationService (US-011)", () => {
     expect(notif.priority).toBe("emergency");
     // Viene recapitato tramite il canale push configurato nonostante la fascia di silenzio
     expect(notif.channel).toBe("push");
+  });
+
+  it("non recapita sui canali esterni le categorie disattivate dall'utente (AC-US011-01)", async () => {
+    await NotificationService.updateSettings(userId, {
+      channels: ["push"],
+      categories: ["snowPlan", "reportOutcomes"], // "roadworks" disattivata
+    });
+
+    const notif = await NotificationService.sendNotification(userId, {
+      title: "Cantiere in via Verdi",
+      message: "Lavori stradali sul tuo percorso",
+      priority: "medium",
+      category: "roadworks",
+    });
+
+    // Resta consultabile nel centro notifiche in-app (AC-US011-04) ma non viene spinta fuori
+    expect(notif.channel).toBe("in_app");
+  });
+
+  it("valuta le fasce di silenzio nel fuso orario di riferimento, non in quello del server", () => {
+    // 21:30 UTC del 27 dicembre = 22:30 a Roma (CET, +1)
+    expect(formatTimeInTimezone(new Date("2026-12-27T21:30:00Z"), "Europe/Rome")).toBe("22:30");
+    // 21:30 UTC del 15 luglio = 23:30 a Roma (CEST, +2)
+    expect(formatTimeInTimezone(new Date("2026-07-15T21:30:00Z"), "Europe/Rome")).toBe("23:30");
+  });
+
+  it("rifiuta un identificatore utente malformato con un errore di dominio (400)", async () => {
+    await expect(
+      NotificationService.sendNotification("non-un-object-id", {
+        message: "Messaggio di prova",
+      }),
+    ).rejects.toThrow(NotificationError);
   });
 });
