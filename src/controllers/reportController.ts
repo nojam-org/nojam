@@ -91,12 +91,18 @@ export class ReportController {
     res.setHeader("Connection", "keep-alive");
     res.flushHeaders?.();
 
-    const unsubscribe = realtimeService.subscribeToReports((report) => {
-      res.write(`data: ${JSON.stringify(report)}\n\n`);
+    const unsubscribeCreated = realtimeService.subscribeToReports((report) => {
+      res.write(`event: report:created\ndata: ${JSON.stringify(report)}\n\n`);
+    });
+
+    // Conferme e smentite cambiano lo stato di una segnalazione già sulla mappa
+    const unsubscribeUpdated = realtimeService.subscribeToReportUpdates((report) => {
+      res.write(`event: report:updated\ndata: ${JSON.stringify(report)}\n\n`);
     });
 
     req.on("close", () => {
-      unsubscribe();
+      unsubscribeCreated();
+      unsubscribeUpdated();
     });
   };
 }

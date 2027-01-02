@@ -38,6 +38,17 @@ class RealtimeService extends EventEmitter {
       this.off("report:created", listener);
     };
   }
+
+  /**
+   * Sottoscrive i cambi di stato delle segnalazioni (conferme e smentite):
+   * senza questo canale gli emitReportUpdate non raggiungerebbero alcun client.
+   */
+  public subscribeToReportUpdates(listener: (report: RealtimeReportPayload) => void): () => void {
+    this.on("report:updated", listener);
+    return () => {
+      this.off("report:updated", listener);
+    };
+  }
 }
 
 export const realtimeService = RealtimeService.getInstance();

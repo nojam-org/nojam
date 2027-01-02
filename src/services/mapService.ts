@@ -1,5 +1,19 @@
 import { Types } from "mongoose";
 import { Event, EVENT_LAYERS } from "../models/Event.js";
+import { Report } from "../models/Report.js";
+
+/**
+ * Livello dedicato alle segnalazioni inviate dagli utenti: non è un tipo di
+ * Event, perché le segnalazioni vivono in una collection propria, ma è
+ * richiedibile come gli altri livelli della mappa (AC-US009-04).
+ */
+export const REPORTS_LAYER = "reports";
+
+/** Livelli richiedibili da /map/features: dati ufficiali PA più le segnalazioni. */
+export const MAP_LAYERS = [...EVENT_LAYERS, REPORTS_LAYER] as const;
+
+/** Stati delle segnalazioni visibili sulla mappa: decadute e smentite sono escluse. */
+const VISIBLE_REPORT_STATUSES = ["inValidation", "confirmed"];
 
 export class MapError extends Error {
   constructor(
@@ -34,7 +48,7 @@ export function parseLayers(raw: string | undefined): string[] {
     throw new MapError("Il parametro layers è obbligatorio", 400);
   }
   const layers = raw.split(",").map((l) => l.trim());
-  const invalid = layers.filter((l) => !(EVENT_LAYERS as readonly string[]).includes(l));
+  const invalid = layers.filter((l) => !(MAP_LAYERS as readonly string[]).includes(l));
   if (invalid.length) {
     throw new MapError(`Livelli non validi: ${invalid.join(", ")}`, 400);
   }
@@ -87,6 +101,30 @@ function toFeature(doc: StoredEvent): GeoFeature {
   };
 }
 
+interface StoredReport {
+  _id: Types.ObjectId;
+  type: string;
+  status: string;
+  reliabilityIndex?: number;
+  createdAt?: Date;
+  geometry?: { type: string; coordinates: unknown } | null;
+}
+
+function toReportFeature(doc: StoredReport): GeoFeature {
+  return {
+    type: "Feature",
+    id: doc._id.toString(),
+    geometry: { type: doc.geometry!.type, coordinates: doc.geometry!.coordinates },
+    properties: {
+      layer: REPORTS_LAYER,
+      type: doc.type,
+      status: doc.status,
+      reliabilityIndex: doc.reliabilityIndex,
+      createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : undefined,
+    },
+  };
+}
+
 export class MapService {
   async getFeatures(layers: string[], bbox: Bbox): Promise<GeoFeatureCollection> {
     const polygon = {
@@ -99,11 +137,27 @@ export class MapService {
         [bbox.minLon, bbox.minLat],
       ]],
     };
-    const docs = await Event.find({
-      tipo: { $in: layers },
-      geometria: { $geoIntersects: { $geometry: polygon } },
-    }).lean();
-    return { type: "FeatureCollection", features: docs.map(toFeature) };
+    const eventLayers = layers.filter((l) => l !== REPORTS_LAYER);
+
+    const docs = eventLayers.length
+      ? await Event.find({
+          tipo: { $in: eventLayers },
+          geometria: { $geoIntersects: { $geometry: polygon } },
+        }).lean()
+      : [];
+
+    const features = docs.map(toFeature);
+
+    // Segnalazioni degli utenti, così da renderle visibili agli altri (AC-US009-04)
+    if (layers.includes(REPORTS_LAYER)) {
+      const reports = await Report.find({
+        status: { $in: VISIBLE_REPORT_STATUSES },
+        geometry: { $geoIntersects: { $geometry: polygon } },
+      }).lean();
+      features.push(...reports.map(toReportFeature));
+    }
+
+    return { type: "FeatureCollection", features };
   }
 
   async getFeature(featureId: string): Promise<GeoFeature> {
