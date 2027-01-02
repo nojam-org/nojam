@@ -74,7 +74,7 @@ function saveDraft() {
 </script>
 
 <style scoped>
-.banner { position: fixed; left: 0; right: 0; bottom: 0; max-width: 390px; margin: 0 auto; background: #fff; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 18px rgba(0,0,0,0.15); padding: 20px; z-index: 1000; font-family: system-ui, sans-serif; color: #1b1f24; }
+.banner { position: fixed; left: 16px; right: 16px; bottom: 16px; max-width: 520px; margin: 0 auto; background: #fff; border-radius: 8px; box-shadow: 0 4px 24px rgba(0,0,0,0.2); padding: 20px; z-index: 1000; font-family: system-ui, sans-serif; color: #1b1f24; border: 1px solid #e3e7ec; }
 h2 { font-size: 18px; margin: 0 0 8px; }
 .intro { font-size: 13px; color: #3b4450; margin: 0 0 14px; }
 .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid #e3e7ec; }

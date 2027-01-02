@@ -814,6 +814,21 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /reports/stream:
+    get:
+      tags: [Segnalazioni]
+      operationId: streamReports
+      summary: Flusso in tempo reale delle segnalazioni
+      description: |
+        Flusso Server-Sent Events con le segnalazioni create (`report:created`) e i relativi cambi di stato dovuti a conferme o smentite (`report:updated`). Consente alla mappa di mostrare una nuova segnalazione entro 3 secondi dall'invio. Consultabile senza autenticazione come il resto della mappa (RF-014, RF-017, UC-014, UC-017, AC-US009-04).
+      security: []
+      responses:
+        '200':
+          description: Flusso di eventi. Ogni messaggio riporta il nome dell'evento e la segnalazione in formato JSON.
+          content:
+            text/event-stream:
+              schema:
+                type: string
   /reports/{reportId}:
     parameters:
       - $ref: '#/components/parameters/ReportId'
@@ -1799,7 +1814,8 @@ components:
             $ref: '#/components/schemas/Feature'
     MapLayer:
       type: string
-      enum: [traffic, roadworks, ordinances, snowPlan, alerts, parking, transit]
+      description: Livelli della mappa. Il livello `reports` espone le segnalazioni inviate dagli utenti, in stato provvisorio o confermato, così da renderle visibili agli altri utenti (AC-US009-04).
+      enum: [traffic, roadworks, ordinances, snowPlan, alerts, parking, transit, reports]
     SearchResult:
       type: object
       required: [results, partial]

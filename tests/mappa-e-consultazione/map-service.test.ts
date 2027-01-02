@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import { connectTestDb, disconnectTestDb } from "../helpers/mongo.js";
+import { Types } from "mongoose";
 import { Event } from "../../src/models/Event.js";
+import { Report } from "../../src/models/Report.js";
 import { seedEventsIfEmpty } from "../../src/utils/seedEvents.js";
 import {
   MapService,
@@ -108,5 +110,68 @@ describe("MapService.getFeature", () => {
   it("rifiuta un identificativo non valido o inesistente", async () => {
     await expect(service.getFeature("non-un-id")).rejects.toMatchObject({ status: 400 });
     await expect(service.getFeature("64b64b64b64b64b64b64b64")).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+describe("Livello delle segnalazioni degli utenti (AC-US009-04)", () => {
+  beforeEach(async () => {
+    await Report.deleteMany({});
+    await Report.syncIndexes();
+  });
+
+  it("accetta 'reports' tra i livelli richiedibili", () => {
+    expect(parseLayers("traffic,reports")).toEqual(["traffic", "reports"]);
+  });
+
+  it("restituisce le segnalazioni in validazione comprese nel riquadro richiesto", async () => {
+    await Report.create({
+      userId: new Types.ObjectId(),
+      type: "accident",
+      location: { lat: 46.05, lon: 11.1 },
+      geometry: { type: "Point", coordinates: [11.1, 46.05] },
+      status: "inValidation",
+      reliabilityIndex: 0.5,
+    });
+
+    const collection = await service.getFeatures(["reports"], trento);
+
+    expect(collection.features.length).toBe(1);
+    expect(collection.features[0].properties.layer).toBe("reports");
+    expect(collection.features[0].properties.type).toBe("accident");
+  });
+
+  it("esclude le segnalazioni decadute o smentite", async () => {
+    await Report.create({
+      userId: new Types.ObjectId(),
+      type: "obstacle",
+      location: { lat: 46.05, lon: 11.1 },
+      geometry: { type: "Point", coordinates: [11.1, 46.05] },
+      status: "expired",
+    });
+    await Report.create({
+      userId: new Types.ObjectId(),
+      type: "slowdown",
+      location: { lat: 46.05, lon: 11.1 },
+      geometry: { type: "Point", coordinates: [11.1, 46.05] },
+      status: "refuted",
+    });
+
+    const collection = await service.getFeatures(["reports"], trento);
+
+    expect(collection.features.length).toBe(0);
+  });
+
+  it("non restituisce segnalazioni quando il livello non è richiesto", async () => {
+    await Report.create({
+      userId: new Types.ObjectId(),
+      type: "accident",
+      location: { lat: 46.05, lon: 11.1 },
+      geometry: { type: "Point", coordinates: [11.1, 46.05] },
+      status: "confirmed",
+    });
+
+    const collection = await service.getFeatures(["traffic"], trento);
+
+    expect(collection.features.every((f) => f.properties.layer !== "reports")).toBe(true);
   });
 });

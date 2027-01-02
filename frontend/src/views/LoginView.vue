@@ -96,7 +96,7 @@ function loginWithGoogle() {
 </script>
 
 <style scoped>
-.screen { max-width: 390px; margin: 0 auto; min-height: 100vh; background: #fff; color: #1b1f24; font-family: system-ui, sans-serif; }
+.screen { max-width: 600px; margin: 20px auto; min-height: calc(100vh - 40px); background: #fff; color: #1b1f24; font-family: system-ui, sans-serif; border: 1px solid #e3e7ec; border-radius: 6px; }
 .topbar { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid #e3e7ec; font-weight: 600; }
 .back { color: #1b1f24; text-decoration: none; font-size: 20px; }
 .content { padding: 20px; }
