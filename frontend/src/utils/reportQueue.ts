@@ -1,5 +1,6 @@
 import { reportApi, type ReportInput } from "./reportApi";
 import { loadSession } from "./session";
+import { ApiError } from "./api";
 
 export interface QueuedReport {
   id?: number;
@@ -62,9 +63,14 @@ export async function flushReportQueue(): Promise<{ sent: number; failed: number
     try {
       await reportApi.create(session.token, item.input);
       sent++;
-    } catch {
+    } catch (err) {
       failed++;
-      remaining.push(item);
+      // Un errore 4xx è definitivo (es. coordinate fuori provincia): ritentarlo
+      // a ogni riconnessione bloccherebbe la coda per sempre.
+      const permanent = err instanceof ApiError && err.status >= 400 && err.status < 500;
+      if (!permanent) {
+        remaining.push(item);
+      }
     }
   }
 
@@ -72,8 +78,23 @@ export async function flushReportQueue(): Promise<{ sent: number; failed: number
   return { sent, failed };
 }
 
-if (typeof window !== "undefined") {
-  window.addEventListener("online", () => {
-    flushReportQueue().catch(() => {});
-  });
+let onlineListenerRegistered = false;
+
+/**
+ * Collega la coda al ciclo di vita dell'applicazione (AC-US009-03):
+ * oltre a reagire al ritorno della connessione, tenta subito un invio, perché
+ * la rete può essere tornata mentre l'applicazione era chiusa — in quel caso
+ * l'evento "online" non viene mai emesso.
+ */
+export async function initReportQueue(): Promise<void> {
+  if (typeof window !== "undefined" && !onlineListenerRegistered) {
+    window.addEventListener("online", () => {
+      flushReportQueue().catch(() => {});
+    });
+    onlineListenerRegistered = true;
+  }
+
+  if (typeof navigator === "undefined" || navigator.onLine) {
+    await flushReportQueue().catch(() => ({ sent: 0, failed: 0 }));
+  }
 }

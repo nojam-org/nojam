@@ -154,6 +154,7 @@ import {
   type MapLayerId,
 } from "../utils/mapConfig";
 import { loadSession } from "../utils/session";
+import { subscribeToReportStream } from "../utils/reportStream";
 import { ApiError } from "../utils/api";
 
 const TILE_URL = import.meta.env.VITE_TILE_URL ?? "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -172,7 +173,8 @@ const quickLayers: { id: MapLayerId; label: string }[] = [
   { id: "roadworks", label: "Cantieri" },
   { id: "ordinances", label: "Ordinanze" },
   { id: "snowPlan", label: "Piano neve" },
-  { id: "alerts", label: "Parcheggi" },
+  { id: "alerts", label: "Allerte" },
+  { id: "reports", label: "Segnalazioni" },
 ];
 
 function isLayerActive(id: MapLayerId): boolean {
@@ -188,6 +190,7 @@ function toggleLayer(id: MapLayerId) {
 }
 
 let map: MapLibreMap | null = null;
+let unsubscribeStream: (() => void) | null = null;
 
 function emptyCollection() {
   return { type: "FeatureCollection" as const, features: [] as MapFeature[] };
@@ -297,6 +300,17 @@ onMounted(() => {
   map.on("moveend", loadFeatures);
   window.addEventListener("online", onOnline);
   window.addEventListener("offline", onOffline);
+
+  // Propagazione in tempo reale: una nuova segnalazione o un cambio di stato
+  // deve comparire sulla mappa senza ricaricare la pagina (AC-US009-04)
+  unsubscribeStream = subscribeToReportStream({
+    onCreated: () => {
+      if (isLayerActive("reports")) loadFeatures();
+    },
+    onUpdated: () => {
+      if (isLayerActive("reports")) loadFeatures();
+    },
+  });
 });
 
 watch(activeLayers, loadFeatures, { deep: true });
@@ -304,6 +318,8 @@ watch(activeLayers, loadFeatures, { deep: true });
 onUnmounted(() => {
   window.removeEventListener("online", onOnline);
   window.removeEventListener("offline", onOffline);
+  unsubscribeStream?.();
+  unsubscribeStream = null;
   map?.remove();
   map = null;
 });

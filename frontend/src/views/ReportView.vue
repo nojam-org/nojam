@@ -136,7 +136,6 @@ import { ApiError } from "../utils/api";
 const step = ref<1 | 2 | 3>(1);
 const selectedType = ref<ReportType | undefined>(undefined);
 const location = ref<GeoPoint>({ lat: 46.0679, lon: 11.1211 }); // Trento centro
-const comment = ref("");
 const locating = ref(false);
 const locError = ref<string | null>(null);
 
@@ -196,7 +195,6 @@ async function submitReport() {
   const payload = {
     type: selectedType.value,
     location: location.value,
-    comment: comment.value.trim() || undefined,
   };
 
   const session = loadSession();

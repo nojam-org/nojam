@@ -14,6 +14,11 @@ export const MAP_LAYERS = [
   { id: "ordinances", label: "Ordinanze", hint: "Ordinanze comunali di viabilità" },
   { id: "traffic", label: "Traffico", hint: "Flussi stimati e rallentamenti" },
   { id: "alerts", label: "Allerte confermate", hint: "Solo eventi convalidati dal sistema" },
+  {
+    id: "reports",
+    label: "Segnalazioni community",
+    hint: "Segnalazioni degli utenti, provvisorie o confermate",
+  },
 ] as const;
 
 export type MapLayerId = (typeof MAP_LAYERS)[number]["id"];
