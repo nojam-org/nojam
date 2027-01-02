@@ -62,4 +62,15 @@ describe("ReputationService (US-010 AC-US010-02, AC-US010-03)", () => {
     const rep = await ReputationService.getReputation(userId);
     expect(rep.score).toBe(95); // 115 - 20
   });
+
+  it("non considera sbloccato un badge mai attribuito, anche se il punteggio supera la soglia (AC-US010-03)", async () => {
+    // Punteggio oltre la soglia del primo badge, ma nessun badge nello storico:
+    // è il caso di un utente il cui punteggio è cresciuto senza passare da applyConfirmationReward.
+    await User.findByIdAndUpdate(userId, { reputationScore: 130, badges: [] });
+
+    const rep = await ReputationService.getReputation(userId);
+
+    const sentinella = rep.badges.find((b) => b.name === "Sentinella della Strada");
+    expect(sentinella?.unlocked).toBe(false);
+  });
 });

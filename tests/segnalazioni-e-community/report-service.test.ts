@@ -113,4 +113,37 @@ describe("ReportService (US-009)", () => {
     expect(myReports.length).toBe(1);
     expect(myReports[0].id).toBe(created.id);
   });
+
+  it("una conferma non accorcia la scadenza della segnalazione (AC-US010-02)", async () => {
+    const confirmer = await User.create({
+      firstName: "Lucia",
+      lastName: "Verdi",
+      email: "lucia.verdi@example.com",
+      verified: true,
+      role: "user",
+      provider: "local",
+    });
+
+    const created = await ReportService.createReport(userId, {
+      type: "accident",
+      location: { lat: 46.0679, lon: 11.1211 },
+    });
+
+    const before = await Report.findById(created.id).lean();
+    const expiresBefore = before!.expiresAt!.getTime();
+
+    await ReportService.confirmReport(confirmer._id.toString(), created.id);
+
+    const after = await Report.findById(created.id).lean();
+    expect(after!.expiresAt!.getTime()).toBeGreaterThan(expiresBefore);
+  });
+
+  it("impedisce di smentire la propria segnalazione (AC-US010-01)", async () => {
+    const created = await ReportService.createReport(userId, {
+      type: "obstacle",
+      location: { lat: 46.0679, lon: 11.1211 },
+    });
+
+    await expect(ReportService.refuteReport(userId, created.id)).rejects.toThrow(ReportError);
+  });
 });

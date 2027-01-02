@@ -188,8 +188,9 @@ export class ReportService {
       report.confirmationsCount = (report.confirmationsCount ?? 0) + 1;
     }
 
-    // Prolunga la validità di 1 ora
-    report.expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+    // Prolunga di 1 ora la validità residua, senza mai accorciarla
+    const currentExpiry = report.expiresAt?.getTime() ?? Date.now();
+    report.expiresAt = new Date(Math.max(currentExpiry, Date.now()) + 60 * 60 * 1000);
     await report.save();
 
     // Ricalcolo affidabilità
@@ -222,6 +223,10 @@ export class ReportService {
     const report = await Report.findById(reportId);
     if (!report) {
       throw new ReportError("Segnalazione non trovata", 404);
+    }
+
+    if (report.userId.toString() === userId) {
+      throw new ReportError("Non puoi smentire la tua stessa segnalazione", 400);
     }
 
     const userObjId = new Types.ObjectId(userId);

@@ -44,9 +44,12 @@ export class ReputationService {
 
     const userBadgeNames = new Set((user.badges ?? []).map((b) => b.name));
 
+    // Unica fonte di verità: i badge effettivamente attribuiti (AC-US010-03).
+    // Il solo punteggio non sblocca un badge, altrimenti l'assegnazione registrata
+    // in applyConfirmationReward risulterebbe irrilevante.
     const badges: BadgeDTO[] = ALL_BADGES.map((badgeDef) => ({
       name: badgeDef.name,
-      unlocked: userBadgeNames.has(badgeDef.name) || score >= badgeDef.threshold,
+      unlocked: userBadgeNames.has(badgeDef.name),
     }));
 
     return {
