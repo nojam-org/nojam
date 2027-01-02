@@ -14,12 +14,6 @@
         <span class="step-num">1 di 2</span>
       </div>
 
-      <div class="map-preview">
-        <div class="map-placeholder">
-          <div class="pin me" style="left: 50%; top: 50%"></div>
-        </div>
-      </div>
-
       <div class="step-content">
         <div class="step-title">Cosa sta succedendo?</div>
         <div class="step-subtitle">Tocca il tipo di evento. Ti localizziamo automaticamente.</div>
@@ -42,10 +36,9 @@
     <!-- Passo 2: conferma posizione -->
     <template v-else-if="step === 2">
       <div class="map-full">
-        <div class="map-placeholder">
-          <div class="crosshair"></div>
-          <div class="pin" style="left: 50%; top: 50%"></div>
-        </div>
+        <ReportMap v-model="location" interactive />
+        <div class="crosshair"></div>
+        <div class="pin center-pin" style="left: 50%; top: 50%"></div>
       </div>
 
       <div class="appbar overlay-bar">
@@ -62,10 +55,24 @@
 
         <div class="row" style="padding: 12px 0; margin-top: 6px">
           <div class="grow">
-            <div class="title" style="font-size: 14px">Posizione rilevata</div>
-            <div class="sub">Precisione ±8 m · modificabile inserendo coordinate</div>
+            <div class="title" style="font-size: 14px">
+              {{ locating ? "Rilevamento posizione…" : locError ? "Posizione non rilevata" : "Posizione rilevata" }}
+            </div>
+            <div class="sub">
+              {{
+                locError
+                  ? "Trascina la mappa per indicare il punto dell'evento"
+                  : "Trascina la mappa per affinare la posizione"
+              }}
+            </div>
           </div>
-          <span class="status ok">GPS</span>
+          <span class="status" :class="locError ? 'warn' : 'ok'">
+            {{ locError ? "Manuale" : "GPS" }}
+          </span>
+        </div>
+
+        <div v-if="locError" class="hint error" style="margin-bottom: 8px">
+          {{ locError }}
         </div>
 
         <div v-if="errorMessage" class="hint error" style="margin-bottom: 8px">
@@ -87,10 +94,7 @@
     <!-- Passo 3: Esito -->
     <template v-else-if="step === 3">
       <div class="map-full">
-        <div class="map-placeholder">
-          <div class="pin warn" style="left: 50%; top: 50%"></div>
-          <div class="pin me" style="left: 60%; top: 40%"></div>
-        </div>
+        <ReportMap :model-value="location" />
       </div>
 
       <div class="card result-card">
@@ -128,7 +132,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import ReportCategorySelector from "../components/ReportCategorySelector.vue";
+import ReportMap from "../components/ReportMap.vue";
 import { reportApi, type ReportType, type GeoPoint } from "../utils/reportApi";
+import { clampPointToProvince } from "../utils/mapConfig";
 import { enqueueReport } from "../utils/reportQueue";
 import { loadSession } from "../utils/session";
 import { ApiError } from "../utils/api";
@@ -164,10 +170,11 @@ function detectLocation() {
   locError.value = null;
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      location.value = {
-        lat: Number(pos.coords.latitude.toFixed(5)),
-        lon: Number(pos.coords.longitude.toFixed(5)),
-      };
+      // Vincolata alla provincia: il backend rifiuta le coordinate esterne
+      location.value = clampPointToProvince({
+        lat: pos.coords.latitude,
+        lon: pos.coords.longitude,
+      });
       locating.value = false;
     },
     (err) => {
@@ -244,21 +251,10 @@ async function submitReport() {
   font-weight: 600;
 }
 
-.map-preview {
-  position: relative;
-  height: 250px;
-  background: #f0f3f6;
-  overflow: hidden;
-}
-
-.map-placeholder {
-  position: absolute;
-  inset: 0;
-  background-color: #f2f5f8;
-  background-image:
-    linear-gradient(#e3e8ee 1px, transparent 1px),
-    linear-gradient(90deg, #e3e8ee 1px, transparent 1px);
-  background-size: 24px 24px;
+/* Mirino e pin restano sopra la mappa e non ne intercettano il trascinamento */
+.center-pin {
+  z-index: 3;
+  pointer-events: none;
 }
 
 .map-full {
@@ -306,6 +302,7 @@ async function submitReport() {
 
 .crosshair {
   position: absolute;
+  z-index: 3;
   left: 50%;
   top: 50%;
   width: 120px;
